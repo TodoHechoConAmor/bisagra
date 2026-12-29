@@ -22,14 +22,15 @@ public class Juego extends SDLActivity {
     Paneles paneles;
     private Puente.Elegido elegido;
 
-    @Override protected String[] getLibraries() { return new String[]{"c++_shared", "main"}; }
-    @Override protected String[] getArguments() {           // pruebas, solo si la app se compiló para depurar
-        String a = getIntent().getStringExtra("args");
-        boolean depura = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
-        return a != null && depura ? a.split(" ") : new String[0];
+    private String prueba(String k) {                       // pruebas, solo si la app se compiló para depurar
+        return (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0 ? getIntent().getStringExtra(k) : null;
     }
+    @Override protected String[] getLibraries() { return new String[]{"c++_shared", "main"}; }
+    @Override protected String[] getArguments() { String a = prueba("args"); return a != null ? a.split(" ") : new String[0]; }
     @Override protected void onCreate(Bundle b) {
         yo = this;
+        String e = prueba("env");
+        if (e != null) for (String x : e.split(";")) try { android.system.Os.setenv(x.substring(0, x.indexOf('=')), x.substring(x.indexOf('=') + 1), true); } catch (Exception q) {}
         if (Build.VERSION.SDK_INT >= 28) {
             WindowManager.LayoutParams p = getWindow().getAttributes();
             p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;

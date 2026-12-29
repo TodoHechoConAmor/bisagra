@@ -154,10 +154,10 @@ struct Obra {
     }
 };
 
-// cuántos clang a la vez: cada uno llega a 400 MB, y hay que dejar sitio al sistema
+// cuántos clang a la vez: cada uno usa unos 200 MB, y a ratos 400, y hay que dejar sitio al sistema
 int cuantos() {
     const double gb = (double)sysconf(_SC_PHYS_PAGES) * (double)sysconf(_SC_PAGESIZE) / (1 << 30);
-    return std::clamp(std::min((int)std::thread::hardware_concurrency(), (int)((gb - 2.0) / 0.5)), 1, 8);
+    return std::clamp(std::min((int)std::thread::hardware_concurrency(), (int)((gb - 1.9) / 0.45)), 1, 8);
 }
 std::atomic<bool> g_salir;
 bool make(Obra& o) {

@@ -15,6 +15,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.StatFs;
+import android.provider.DocumentsContract;
 import android.provider.MediaStore;
 import android.provider.Settings;
 import android.util.Log;
@@ -138,7 +139,10 @@ final class Puente {
             } catch (Exception e) { Log.e("bisagra", "traductor", e); dicho(id, 0, "mal"); }
         });
     }
-    private static Intent documento(String accion, String tipo) { return new Intent(accion).addCategory(Intent.CATEGORY_OPENABLE).setType(tipo); }
+    private static Intent documento(String accion, String tipo) {   // (empieza en Descargas: «Recientes» suele estar vacío)
+        return new Intent(accion).addCategory(Intent.CATEGORY_OPENABLE).setType(tipo)
+            .putExtra(DocumentsContract.EXTRA_INITIAL_URI, DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Download"));
+    }
     static void elige_partida(int id, String s) {
         ui.post(() -> { if (Juego.yo == null) { dicho(id, 0, ""); return; } Juego.yo.pide(documento(Intent.ACTION_OPEN_DOCUMENT, "*/*"), u -> hilos.execute(() -> {
             File f = new File(temporal(), "elegida.sav");

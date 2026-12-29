@@ -1,3 +1,3 @@
-- Modo aleatorio: al empezar una partida nueva, tu madre te pregunta si quieres una aventura aleatoria, justo después de la dificultad. Cambia los Pokémon salvajes, los equipos de los entrenadores y los tres iniciales.
-- Tu madre te regala el Carameloraro ∞, que no se agota, juegues en el modo que juegues.
-- Las partidas que ya tengas siguen exactamente igual.
+- Bisagra llega a Android: el mismo juego, también a código nativo, con mandos en la pantalla o con uno Bluetooth.
+- Se puede intercambiar Pokémon entre Mac, Windows y Android, y llevar la partida de uno a otro con Exportar e Importar partida.
+- Tu partida, tus ajustes y tu archivo del juego siguen igual.
