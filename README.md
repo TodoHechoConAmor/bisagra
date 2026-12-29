@@ -1,25 +1,31 @@
 <p align="center"><img src="docs/img/icono.png" width="128" alt="Icono de Bisagra: una consola de dos pantallas abierta"></p>
 <h1 align="center">Bisagra</h1>
-<p align="center">Juega en tu Mac, a código nativo, a un juego de dos pantallas que ya tengas.</p>
+<p align="center">Juega en tu Mac o en tu PC, a código nativo, a un juego de dos pantallas que ya tengas.</p>
 <p align="center"><a href="https://github.com/TodoHechoConAmor/bisagra/releases/latest"><b>Descargar la última versión</b></a></p>
 
-Bisagra traduce el juego a código de Apple Silicon y lo ejecuta directamente, sin emular el procesador.
+Bisagra traduce el juego al código de tu procesador y lo ejecuta directamente, sin emular el procesador.
 
 > [!IMPORTANT]
-> **No incluye ningún juego, ni partes de ninguno, y aquí no se dice dónde conseguirlos.** Funciona con un solo archivo `.nds`: el fangame en español Boundless Black 2, en su versión exacta. La traducción se hace en tu Mac y no sale de él. No la compartas.
+> **No incluye ningún juego, ni partes de ninguno, y aquí no se dice dónde conseguirlos.** Funciona con un solo archivo `.nds`: el fangame en español Boundless Black 2, en su versión exacta. La traducción se hace en tu ordenador y no sale de él. No la compartas.
 
 ## Qué necesitas
 
-- Un Mac con Apple Silicon (M1 o posterior). No funciona en los Mac con Intel.
-- macOS 14 o posterior.
-- Tu propio archivo `.nds` del juego.
-- 1,2 GB libres mientras se prepara.
+| | Mac | Windows |
+| --- | --- | --- |
+| Sistema | macOS 14 o posterior | Windows 10 (1903) o posterior, de 64 bits |
+| Equipo | Apple Silicon (M1 o posterior), no Intel | Gráfica con OpenGL 4.1 y sus controladores al día |
+| Archivo que se descarga | el `.dmg` | el `-instalador.exe` |
 
-## Instalar
+En los dos: tu propio archivo `.nds` del juego y unos 2 GB libres. Los demás archivos de la descarga no te hacen falta: los usa Bisagra para actualizarse.
+
+- [Instalar en Mac](#instalar-en-mac)
+- [Instalar en Windows](#instalar-en-windows)
+
+## Instalar en Mac
 
 ### 1. Descarga y arrastra
 
-Descarga el archivo `.dmg` de [la última versión](https://github.com/TodoHechoConAmor/bisagra/releases/latest). Los demás archivos no te hacen falta: los usa Bisagra para actualizarse. Abre el `.dmg` y arrastra **Bisagra** a **Aplicaciones**.
+Descarga el archivo `.dmg` de [la última versión](https://github.com/TodoHechoConAmor/bisagra/releases/latest). Ábrelo y arrastra **Bisagra** a **Aplicaciones**.
 
 <img src="docs/img/1-instalar.png" width="490" alt="Ventana del instalador, con Bisagra y la carpeta Aplicaciones">
 
@@ -49,9 +55,19 @@ Solo pasa la primera vez y suele tardar unos minutos. Si pulsas **Salir y seguir
 
 <img src="docs/img/5-preparar.png" width="480" alt="Ventana Preparando el juego, con una barra de progreso">
 
+## Instalar en Windows
+
+1. **Descarga** el archivo que acaba en `-instalador.exe` de [la última versión](https://github.com/TodoHechoConAmor/bisagra/releases/latest) y ábrelo.
+2. Windows mostrará «Windows protegió su PC», porque el instalador no lleva una firma de pago. Pulsa **Más información** y después **Ejecutar de todas formas**. Solo pasa al instalar.
+3. Pulsa **Instalar** y luego **Abrir**. No pide permisos de administrador: se instala solo para ti.
+4. Pulsa **Elegir archivo…** y busca tu `.nds`. Bisagra guarda una copia.
+5. **Espera a que se prepare.** Solo pasa la primera vez y suele tardar unos minutos. Si pulsas **Salir y seguir luego**, la próxima vez continúa por donde iba.
+
+Después la tienes en el menú Inicio. Si prefieres no instalar nada, el `-windows.zip` contiene lo mismo: descomprímelo entero y abre `Bisagra.exe`.
+
 ## Controles
 
-Se cambian en **Bisagra > Ajustes…** (⌘,). El ratón hace de lápiz en la pantalla táctil. También valen los mandos USB y Bluetooth.
+Se cambian en **Bisagra > Ajustes…** (⌘,) en Mac y en **Juego > Ajustes…** (Ctrl+,) en Windows. El ratón hace de lápiz en la pantalla táctil. También valen los mandos USB y Bluetooth.
 
 <img src="docs/img/controles.png" width="640" alt="Ajustes de los controles, con la tecla y el botón del mando de cada acción">
 
@@ -69,7 +85,7 @@ Solo se aceptan versiones firmadas con la clave de este proyecto.
 
 ## Intercambiar por internet
 
-Funciona entre casas distintas. Deja en las cajas del PC el Pokémon que quieras cambiar, guarda dentro del juego y abre **Partida > Intercambiar Pokémon…**, o habla con la recepcionista central del Club Wi-Fi. Una persona crea un código y se lo pasa a la otra, que lo escribe y pulsa **Unirse**.
+Funciona entre casas distintas, y también entre un Mac y un PC. Deja en las cajas del PC el Pokémon que quieras cambiar, guarda dentro del juego y abre **Partida > Intercambiar Pokémon…**, o habla con la recepcionista central del Club Wi-Fi. Una persona crea un código y se lo pasa a la otra, que lo escribe y pulsa **Unirse**.
 
 <img src="docs/img/intercambiar.png" width="640" alt="Ventana para crear un código de intercambio o unirse con uno">
 
@@ -80,20 +96,26 @@ Los mensajes van cifrados con ese código y pasan por el servicio público [ntfy
 | Qué pasa | Qué hacer |
 | --- | --- |
 | «Ese archivo no sirve» | No es la versión exacta del juego, o el archivo está dañado. |
-| No deja actualizar | Mueve Bisagra a Aplicaciones y ábrela desde allí. |
+| No deja actualizar | En Mac, mueve Bisagra a Aplicaciones y ábrela desde allí. En Windows, usa el instalador. |
+| El antivirus de Windows se queja | Comprueba que la descargaste de esta página. Bisagra compila código en tu PC, y eso puede parecerle raro. |
+| «No llega a OpenGL 4.1» | Instala el controlador de tu tarjeta gráfica desde la web de Intel, AMD o NVIDIA. |
 | «Aún no hay partida» al intercambiar | Guarda primero desde el menú del juego. |
 | Has perdido o estropeado la partida | Prueba con **Partida > Restaurar copia de seguridad**. |
 | Se cierra o no arranca | [Abre un aviso](https://github.com/TodoHechoConAmor/bisagra/issues) y pega el contenido de `log.txt`. No adjuntes el juego. |
 
-Todo se guarda en `~/Library/Application Support/Bisagra`. Para abrirla: Finder > Ir > Ir a la carpeta…
+Todo se guarda en `~/Library/Application Support/Bisagra` (Mac) o `%LOCALAPPDATA%\Bisagra` (Windows). Para abrir esa carpeta: **Partida > Abrir la carpeta de la partida**.
 
-**Desinstalar:** lleva Bisagra a la Papelera. Si borras también esa carpeta, **perderás la partida**; antes puedes guardarla con **Partida > Exportar partida…**.
+**Desinstalar:** en Mac, lleva Bisagra a la Papelera; en Windows, desde **Configuración > Aplicaciones**. Si borras también esa carpeta, **perderás la partida**; antes puedes guardarla con **Partida > Exportar partida…**.
 
 ## Compilar
 
 Hacen falta las herramientas de Apple, Rust, cmake y ninja. No hace falta ningún juego.
 
     ./compilar.sh && ./empaquetar.sh
+
+La versión de Windows se compila también desde un Mac, con el destino `x86_64-pc-windows-gnu` de Rust; el compilador para Windows se descarga solo.
+
+    ./compilar-windows.sh && ./empaquetar-windows.sh
 
 ## Licencia y aviso
 

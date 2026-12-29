@@ -12,6 +12,7 @@ int ndsrun_main(int, char**);
 bool display_fast();
 #ifdef _WIN32
 #include "win/instalado.h"
+std::string equipo_mal();                           // win/gl_win.cpp
 extern "C" const char nds_build_info[] = "Bisagra, Windows x64";
 #else
 extern "C" const char nds_build_info[] = "Bisagra, macOS arm64";
@@ -122,6 +123,9 @@ int main(int argc, char** argv) {
     std::setvbuf(stderr, nullptr, _IONBF, 0);       // (Windows no sabe hacerlo por líneas)
 #else
     std::setvbuf(stderr, nullptr, _IOLBF, 0);
+#endif
+#ifdef _WIN32
+    if (const std::string why = equipo_mal(); !why.empty()) { act_alive(); aviso("Bisagra no puede funcionar en este PC", why); return 1; }
 #endif
     cfg.rom = juego_find();
     if (cfg.rom.empty() || !preparar(cfg.rom)) return 0;

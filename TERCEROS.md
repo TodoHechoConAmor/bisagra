@@ -9,4 +9,4 @@
 | [SDL 3.4.22](https://github.com/libsdl-org/SDL) | zlib | se descarga al compilar |
 | [Zig 0.17.1](https://ziglang.org), con clang y LLVM | MIT; LLVM: Apache-2.0 con excepción | se descarga al compilar; va en la aplicación |
 
-El conjunto se distribuye con la GPL-3.0 (`LICENSE`). Los textos de las licencias van también dentro de la aplicación, en `Contents/Resources/licencias`.
+El conjunto se distribuye con la GPL-3.0 (`LICENSE`). Los textos de las licencias van también dentro de la aplicación, en `Contents/Resources/licencias` (Mac) o en `licencias` (Windows).

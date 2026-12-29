@@ -292,7 +292,8 @@ bool firma_ok(const std::string& k, const std::string& d, const std::string& der
 // ---- JSON ----
 const Json& Json::operator[](const char* k) const { static const Json nada; auto i = o.find(k); return i == o.end() ? nada : i->second; }
 std::string Json::texto(size_t max) const { return tipo == Texto && W(s).size() <= max ? s : ""; }
-static std::string cita(const std::string& s) {
+static std::string cita(const std::string& x) {
+    const std::string s = U(W(x));                          // (siempre UTF-8 válido: un Mac no lee otra cosa)
     std::string r = "\"";
     char t[8];
     for (unsigned char c : s) {

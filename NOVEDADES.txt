@@ -1,1 +1,2 @@
-- Primera versión.
+- Bisagra ya funciona también en Windows.
+- Se puede intercambiar entre un Mac y un PC.
