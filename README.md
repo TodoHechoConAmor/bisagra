@@ -1,7 +1,10 @@
 <p align="center"><img src="docs/img/icono.png" width="128" alt="Icono de Bisagra: una consola de dos pantallas abierta"></p>
 <h1 align="center">Bisagra</h1>
 <p align="center">Juega en tu Mac, en tu PC o en tu móvil Android, a código nativo, a un juego de dos pantallas que ya tengas.</p>
-<p align="center"><a href="https://github.com/TodoHechoConAmor/bisagra/releases/latest"><b>Descargar la última versión</b></a></p>
+<p align="center"><b>Descargar la 1.3.0:</b>
+<a href="https://github.com/TodoHechoConAmor/bisagra/releases/download/v1.3.0/Bisagra-1.3.0.dmg">Mac</a> ·
+<a href="https://github.com/TodoHechoConAmor/bisagra/releases/download/v1.3.0/Bisagra-1.3.0-instalador.exe">Windows</a> ·
+<a href="https://github.com/TodoHechoConAmor/bisagra/releases/download/v1.3.0/Bisagra-1.3.0.apk">Android</a></p>
 
 Bisagra traduce el juego al código de tu procesador y lo ejecuta directamente, sin emular el procesador.
 
@@ -10,23 +13,22 @@ Bisagra traduce el juego al código de tu procesador y lo ejecuta directamente, 
 
 ## Qué necesitas
 
-| | Mac | Windows | Android |
+Tu propio archivo `.nds` del juego, unos 2 GB libres y uno de estos equipos:
+
+| | Sistema | Equipo | Cómo se instala |
 | --- | --- | --- | --- |
-| Sistema | macOS 14 o posterior | Windows 10 (1903) o posterior, de 64 bits | Android 10 o posterior |
-| Equipo | Apple Silicon (M1 o posterior), no Intel | Gráfica con OpenGL 4.1 y sus controladores al día | Procesador ARM de 64 bits (casi todos) y, mejor, 4 GB de memoria o más |
-| Archivo que se descarga | el `.dmg` | el `-instalador.exe` | el `.apk` |
+| **Mac** | macOS 14 o posterior | Apple Silicon (M1 o posterior), no Intel | [Pasos](#instalar-en-mac) |
+| **Windows** | Windows 10 (1903) o posterior, de 64 bits | Gráfica con OpenGL 4.1 y sus controladores al día | [Pasos](#instalar-en-windows) |
+| **Android** | Android 10 o posterior | Procesador ARM de 64 bits (casi todos); mejor con 4 GB de memoria o más | [Pasos](#instalar-en-android) |
 
-En todos: tu propio archivo `.nds` del juego y unos 2 GB libres. Los demás archivos de la descarga no te hacen falta: los usa Bisagra para actualizarse.
-
-- [Instalar en Mac](#instalar-en-mac)
-- [Instalar en Windows](#instalar-en-windows)
-- [Instalar en Android](#instalar-en-android)
+> [!NOTE]
+> Las versiones de Windows y Android son nuevas: la primera solo se ha probado con Wine y la segunda, en emuladores de Android. Si algo falla en tu equipo, [cuéntalo aquí](https://github.com/TodoHechoConAmor/bisagra/issues).
 
 ## Instalar en Mac
 
 ### 1. Descarga y arrastra
 
-Descarga el archivo `.dmg` de [la última versión](https://github.com/TodoHechoConAmor/bisagra/releases/latest). Ábrelo y arrastra **Bisagra** a **Aplicaciones**.
+Descarga [Bisagra-1.3.0.dmg](https://github.com/TodoHechoConAmor/bisagra/releases/download/v1.3.0/Bisagra-1.3.0.dmg). Ábrelo y arrastra **Bisagra** a **Aplicaciones**.
 
 <img src="docs/img/1-instalar.png" width="490" alt="Ventana del instalador, con Bisagra y la carpeta Aplicaciones">
 
@@ -58,19 +60,20 @@ Solo pasa la primera vez y suele tardar unos minutos. Si pulsas **Salir y seguir
 
 ## Instalar en Windows
 
-1. **Descarga** el archivo que acaba en `-instalador.exe` de [la última versión](https://github.com/TodoHechoConAmor/bisagra/releases/latest) y ábrelo.
+1. **Descarga** [Bisagra-1.3.0-instalador.exe](https://github.com/TodoHechoConAmor/bisagra/releases/download/v1.3.0/Bisagra-1.3.0-instalador.exe) y ábrelo.
 2. Windows mostrará «Windows protegió su PC», porque el instalador no lleva una firma de pago. Pulsa **Más información** y después **Ejecutar de todas formas**. Solo pasa al instalar.
 3. Pulsa **Instalar** y luego **Abrir**. No pide permisos de administrador: se instala solo para ti.
 4. Pulsa **Elegir archivo…** y busca tu `.nds`. Bisagra guarda una copia.
 5. **Espera a que se prepare.** Solo pasa la primera vez y suele tardar unos minutos. Si pulsas **Salir y seguir luego**, la próxima vez continúa por donde iba.
 
-Después la tienes en el menú Inicio. Si prefieres no instalar nada, el `-windows.zip` contiene lo mismo: descomprímelo entero y abre `Bisagra.exe`.
+Después la tienes en el menú Inicio. Si prefieres no instalar nada, [Bisagra-1.3.0-windows.zip](https://github.com/TodoHechoConAmor/bisagra/releases/download/v1.3.0/Bisagra-1.3.0-windows.zip) contiene lo mismo: descomprímelo entero y abre `Bisagra.exe`.
 
 ## Instalar en Android
 
-1. **Descarga** en el móvil el `.apk` de [la última versión](https://github.com/TodoHechoConAmor/bisagra/releases/latest) y ábrelo. Android te pedirá permiso para instalar aplicaciones desde el navegador, porque no viene de Google Play: actívalo, vuelve atrás y pulsa **Instalar**. Si Play Protect avisa de que no la conoce, elige instalarla de todas formas.
-2. **Elige tu juego**: pulsa **Elegir archivo…** y busca tu `.nds` (o el `.zip` que lo lleve). Bisagra guarda una copia, y después puedes borrar la tuya de Descargas.
-3. **Espera a que se prepare**, mejor con el cargador puesto. Solo pasa la primera vez. Tarda más que en un ordenador, según el móvil; puedes usar otras aplicaciones o apagar la pantalla mientras. Si pulsas **Salir y seguir luego**, la próxima vez continúa por donde iba.
+1. **Descarga** en el móvil [Bisagra-1.3.0.apk](https://github.com/TodoHechoConAmor/bisagra/releases/download/v1.3.0/Bisagra-1.3.0.apk) y ábrelo.
+2. **Permite la instalación.** Como no viene de Google Play, Android te pide permiso para instalar desde el navegador: actívalo, vuelve atrás y pulsa **Instalar**. Si Play Protect avisa de que no la conoce, elige instalarla de todas formas.
+3. **Elige tu juego**: pulsa **Elegir archivo…** y busca tu `.nds` (o el `.zip` que lo lleve). Bisagra guarda una copia, y después puedes borrar la tuya de Descargas.
+4. **Espera a que se prepare**, mejor con el cargador puesto. Solo pasa la primera vez. Tarda más que en un ordenador, según el móvil; puedes usar otras aplicaciones o apagar la pantalla mientras. Si pulsas **Salir y seguir luego**, la próxima vez continúa por donde iba.
 
 <img src="docs/img/android.png" width="640" alt="En un móvil: elegir el archivo, la preparación y el intercambio">
 
@@ -78,7 +81,13 @@ Los mandos salen en la pantalla, y la pantalla inferior del juego se toca con el
 
 ## Controles
 
-Se cambian en **Bisagra > Ajustes…** (⌘,) en Mac en **Juego > Ajustes…** (Ctrl+,) en Windows y en **☰ > Ajustes** en Android, donde también se cambian el tamaño y la opacidad de los botones de la pantalla. En el ordenador, el ratón hace de lápiz en la pantalla táctil. También valen los mandos USB y Bluetooth.
+Se cambian en los ajustes:
+
+- **Mac:** **Bisagra > Ajustes…** (⌘,)
+- **Windows:** **Juego > Ajustes…** (Ctrl+,)
+- **Android:** **☰ > Ajustes**, donde también cambias el tamaño y la opacidad de los botones de la pantalla
+
+En el ordenador, el ratón hace de lápiz en la pantalla táctil. En todos valen los mandos USB y Bluetooth.
 
 <img src="docs/img/controles.png" width="640" alt="Ajustes de los controles, con la tecla y el botón del mando de cada acción">
 
@@ -88,7 +97,7 @@ En **Pantalla** eliges cómo se colocan las dos pantallas y la resolución del 3
 
 ## Actualizar
 
-Bisagra avisa cuando hay una versión nueva. **Guarda antes dentro del juego** y pulsa **Actualizar**: se descarga, se instala y se vuelve a abrir (en Android, lo confirmas y lo abres tú). Tu partida, tus ajustes y tu archivo no se tocan. También puedes hacerlo desde **Ajustes > Actualizaciones**.
+Bisagra avisa cuando hay una versión nueva. **Guarda antes dentro del juego** y pulsa **Actualizar**: se descarga, se instala y se vuelve a abrir (en Android, lo confirmas y lo abres tú). Tu partida, tus ajustes y tu archivo no se tocan. También puedes hacerlo desde **Ajustes > Actualizaciones** (en Android, **☰ > Actualizaciones**).
 
 <img src="docs/img/actualizar.png" width="360" alt="Aviso de que hay una versión nueva">
 
@@ -118,14 +127,23 @@ Los mensajes van cifrados con ese código y pasan por el servicio público [ntfy
 | «Al móvil le falta memoria» | Cierra las demás aplicaciones y ábrela otra vez: sigue por donde iba. |
 | «No llega a OpenGL 4.1» | Instala el controlador de tu tarjeta gráfica desde la web de Intel, AMD o NVIDIA. |
 | «Aún no hay partida» al intercambiar | Guarda primero desde el menú del juego. |
-| Has perdido o estropeado la partida | Prueba con **Partida > Restaurar copia de seguridad**. |
-| Se cierra o no arranca | [Abre un aviso](https://github.com/TodoHechoConAmor/bisagra/issues) y pega el contenido de `log.txt`. No adjuntes el juego. |
+| Has perdido o estropeado la partida | Prueba con **Partida > Restaurar copia de seguridad** (en Android, **☰ > Copias de seguridad**). |
+| Se cierra o no arranca | [Abre un aviso](https://github.com/TodoHechoConAmor/bisagra/issues) y pega el contenido de `log.txt`. En Android no se puede sacar ese archivo: di el modelo del móvil, la versión de Android y qué estabas haciendo. No adjuntes el juego. |
 
-Todo se guarda en `~/Library/Application Support/Bisagra` (Mac) o `%LOCALAPPDATA%\Bisagra` (Windows). Para abrir esa carpeta: **Partida > Abrir la carpeta de la partida**.
+### Dónde está tu partida
 
-En Android, la partida está dentro de la aplicación: sácala con **☰ > Exportar partida…**. Ese archivo vale en Mac y en Windows, y al revés.
+- **Mac:** `~/Library/Application Support/Bisagra`
+- **Windows:** `%LOCALAPPDATA%\Bisagra`
+- **Android:** dentro de la aplicación. Sácala con **☰ > Exportar partida…**
 
-**Desinstalar:** en Mac, lleva Bisagra a la Papelera; en Windows, desde **Configuración > Aplicaciones**; en Android, como cualquier otra, **y se borra también la partida**: expórtala antes. En el ordenador, si borras también esa carpeta, **perderás la partida**; antes puedes guardarla con **Partida > Exportar partida…**.
+En el ordenador, esa carpeta se abre con **Partida > Abrir la carpeta de la partida**. Una partida exportada vale en cualquiera de los tres.
+
+### Desinstalar
+
+> [!WARNING]
+> En Android, al desinstalar Bisagra **se borra también la partida**. Expórtala antes.
+
+En Mac, lleva Bisagra a la Papelera. En Windows, desinstálala desde **Configuración > Aplicaciones**. En los dos, la partida se queda en su carpeta hasta que la borres tú.
 
 ## Compilar
 
