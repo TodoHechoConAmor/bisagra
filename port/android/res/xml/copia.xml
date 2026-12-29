@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content><include domain="file" path="partida.sav"/><include domain="file" path="ajustes.txt"/><include domain="file" path="copias"/><include domain="sharedpref" path="movil.xml"/></full-backup-content>

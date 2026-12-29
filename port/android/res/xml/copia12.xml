@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La partida va en la copia de seguridad de cada persona; el juego, no -->
+<data-extraction-rules>
+    <cloud-backup><include domain="file" path="partida.sav"/><include domain="file" path="ajustes.txt"/><include domain="file" path="copias"/><include domain="sharedpref" path="movil.xml"/></cloud-backup>
+    <device-transfer><include domain="file" path="partida.sav"/><include domain="file" path="ajustes.txt"/><include domain="file" path="copias"/><include domain="sharedpref" path="movil.xml"/></device-transfer>
+</data-extraction-rules>
