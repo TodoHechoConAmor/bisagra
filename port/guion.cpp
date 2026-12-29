@@ -17,7 +17,7 @@ static uint64_t g_asked;                            // cuándo lo ha leído (0: 
 static uint16_t r16(const uint8_t* p) { return (uint16_t)(p[0] | p[1] << 8); }
 static uint32_t r32(const uint8_t* p) { return r16(p) | (uint32_t)r16(p + 2) << 16; }
 struct Span { uint32_t at = 0, len = 0; };
-static Span file(const Bytes& r, std::string path) {
+Span rom_file(const Bytes& r, std::string path) {
     const uint32_t fnt = r32(&r[0x40]), fat = r32(&r[0x48]);
     uint32_t dir = 0;
     path += '/';
@@ -37,7 +37,7 @@ static Span file(const Bytes& r, std::string path) {
     }
     return {};
 }
-static Span member(const Bytes& r, Span n, uint32_t i) {
+Span rom_member(const Bytes& r, Span n, uint32_t i) {
     if (!n.at || n.at + n.len > r.size() || std::memcmp(&r[n.at], "NARC", 4)) return {};
     const uint32_t tab = n.at + 16;
     if (i >= r16(&r[tab + 8])) return {};
@@ -46,7 +46,7 @@ static Span member(const Bytes& r, Span n, uint32_t i) {
     return b > a && data + b <= r.size() ? Span{data + a, b - a} : Span{};
 }
 // Un texto en su sitio: ha de caber en el que había.
-static bool put(Bytes& r, Span f, uint32_t i, const std::u16string& s) {
+bool rom_text(Bytes& r, Span f, uint32_t i, const std::u16string& s) {
     if (i >= r16(&r[f.at + 2])) return false;
     const uint32_t sec = f.at + r32(&r[f.at + 12]), e = sec + 4 + i * 8, at = sec + r32(&r[e]);
     if (s.size() + 1 > r16(&r[e + 4]) || at + 2 * s.size() + 2 > f.at + f.len) return false;
@@ -75,7 +75,7 @@ static void on_read(uint32_t a, uint32_t) { if (!g_asked && a >= g_from && a < g
 
 bool guion_init() {
     Bytes& rom = const_cast<Bytes&>(cart_rom());
-    const Span txt = file(rom, "a/0/0/3"), club = member(rom, txt, 674), sig = member(rom, txt, kText), scr = member(rom, file(rom, "a/0/5/6"), 1245);
+    const Span txt = rom_file(rom, "a/0/0/3"), club = rom_member(rom, txt, 674), sig = rom_member(rom, txt, kText), scr = rom_member(rom, rom_file(rom, "a/0/5/6"), 1245);
     if (!club.at || !sig.at || !scr.at || scr.len != 1124) return false;
     // el texto del aviso: uno que quede entero en páginas del cartucho sin nada de otro archivo
     const uint32_t from = (sig.at + 0x1FF) & ~0x1FFu, to = (sig.at + sig.len) & ~0x1FFu, sec = sig.at + r32(&rom[sig.at + 12]);
@@ -97,13 +97,13 @@ bool guion_init() {
     Bytes copy(rom.begin() + scr.at, rom.begin() + scr.at + scr.len), t1(rom.begin() + club.at, rom.begin() + club.at + club.len), t2(rom.begin() + sig.at, rom.begin() + sig.at + sig.len);
     bool ok = true;
     for (const Change& c : ch) ok = ok && change(rom, scr, c);
-    ok = ok && put(rom, sig, pick, bye)
-        && put(rom, club, 0, u"¡Este es el Club Wi-Fi del Centro Pokémon!" NL "¿Quieres intercambiar Pokémon?")
-        && put(rom, club, 2, u"¿Quieres empezar el intercambio?")
-        && put(rom, club, 6, u"Aquí puedes intercambiar Pokémon con" NL "otra persona por internet." + kPage
+    ok = ok && rom_text(rom, sig, pick, bye)
+        && rom_text(rom, club, 0, u"¡Este es el Club Wi-Fi del Centro Pokémon!" NL "¿Quieres intercambiar Pokémon?")
+        && rom_text(rom, club, 2, u"¿Quieres empezar el intercambio?")
+        && rom_text(rom, club, 6, u"Aquí puedes intercambiar Pokémon con" NL "otra persona por internet." + kPage
             + u"Uno de los dos crea un código y el otro" NL "lo escribe en su ordenador." + kPage
             + u"Solo se pueden ofrecer los Pokémon" NL "guardados en las cajas del PC." + kPage + u"¿Quieres intercambiar Pokémon?")
-        && put(rom, club, 10, u"INTERCAMBIAR");
+        && rom_text(rom, club, 10, u"INTERCAMBIAR");
     if (!ok) {
         std::copy(copy.begin(), copy.end(), rom.begin() + scr.at);
         std::copy(t1.begin(), t1.end(), rom.begin() + club.at);

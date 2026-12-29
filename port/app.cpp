@@ -22,6 +22,8 @@ bool cart_busy();
 void display_hide();
 bool guion_init();                             // guion.cpp: la recepcionista del Club Wi-Fi
 bool guion_asked();
+bool azar_init();                              // azar.cpp: el modo aleatorio
+bool azar_frame();
 bool app_waiting() { return g_app.paused || ui_restarting() || ui_window_open() || (g_aj.pause_bg && !ui_active()); }
 static void crashed() {
     cart_save();                                    // what the game had written goes to the disk first
@@ -46,11 +48,12 @@ static int drive(char** a) {
     cfg.save_size = 0x100000;                       // the hack writes past 512 KiB: its save is of 1 MiB
     std::filesystem::create_directories(cfg.out);
     if (!nds_boot(cfg) || !display_open(false)) return 1;
+    std::printf("azar %d\n", azar_init());
     std::printf("guion %d\n", guion_init());
     g_2d_on = true;
     auto run = [&](uint32_t keys, int n) {
         mmio_set_keys((uint16_t)(~keys & 0x3FF), (uint16_t)(0x7F & ~((keys >> 10) & 3)));
-        for (int i = 0; i < n; ++i) if (!nds_run_frame()) nds_finish(); else { sound_samples().clear(); cart_autosave(); if (guion_asked()) { std::printf("intercambio\n"); std::fflush(stdout); } }
+        for (int i = 0; i < n; ++i) if (!nds_run_frame()) nds_finish(); else { sound_samples().clear(); cart_autosave(); azar_frame(); if (guion_asked()) { std::printf("intercambio\n"); std::fflush(stdout); } }
     };
     static const char* names[] = {"A", "B", "SELECT", "START", "RIGHT", "LEFT", "UP", "DOWN", "R", "L", "X", "Y"};
     char line[512], w[64], t[64];
@@ -69,6 +72,11 @@ static int drive(char** a) {
             unsigned at = 0; char h[200] = "";
             std::sscanf(line, "%*s %x %199s", &at, h);
             for (int i = 0; h[i] && h[i + 1]; i += 2) { unsigned v; std::sscanf(h + i, "%2x", &v); const_cast<std::vector<uint8_t>&>(cart_rom()).at(at++) = (uint8_t)v; }
+        }
+        else if (c == "lee") {                       // lee POSICION TAMAÑO NOMBRE (hexadecimal): un trozo del cartucho, como está ahora
+            unsigned at = 0, n = 0;
+            std::sscanf(line, "%*s %x %x %63s", &at, &n, t);
+            if (FILE* f = std::fopen((cfg.out + "/" + t).c_str(), "wb")) { std::fwrite(&cart_rom().at(at), 1, n, f); std::fclose(f); }
         }
         else if (c == "mem") { if (FILE* f = std::fopen((cfg.out + "/mem.bin").c_str(), "wb")) { std::fwrite(g_main, 1, 0x400000, f); std::fclose(f); } }
         else if (c == "real") for (; x > 0; --x) {   // a la velocidad de la consola: para la red
@@ -133,6 +141,7 @@ int main(int argc, char** argv) {
     audio_open(true, "");
     g_exit_hook = crashed;
     gpu2d_threads(2);
+    if (!azar_init()) nds_note("el modo aleatorio no se ha podido preparar");
     if (!guion_init()) nds_note("la recepcionista no se ha podido cambiar: el intercambio, solo desde el menú");
     act_start();
     ui_resume_trade();
@@ -146,6 +155,7 @@ int main(int argc, char** argv) {
         if (vol < 100) for (int16_t& v : sound_samples()) v = (int16_t)(v * vol * vol / 10000);   // (cuadrático: como lo oye el oído)
         audio_frame();
         cart_autosave();
+        azar_frame();
         if (!display_frame()) break;
         if (guion_asked()) ui_open_trade();
         if (nds_vblanks() == 60) act_alive();

@@ -83,6 +83,12 @@ Bisagra avisa cuando hay una versión nueva. **Guarda antes dentro del juego** y
 
 Solo se aceptan versiones firmadas con la clave de este proyecto.
 
+## Modo aleatorio
+
+Al empezar una partida nueva, tu madre te pregunta si quieres una aventura aleatoria, justo después de elegir la dificultad. Si dices que sí, cambian los Pokémon salvajes, los equipos de los entrenadores y los tres iniciales, con niveles y fuerza parecidos a los originales. El reparto es distinto en cada partida, va guardado con ella y no toca tu archivo del juego. Los legendarios, regalos y combates especiales de la historia se quedan como estaban.
+
+Digas lo que digas, te regala el Carameloraro ∞, que no se gasta y sube niveles hasta el límite que marquen tus medallas.
+
 ## Intercambiar por internet
 
 Funciona entre casas distintas, y también entre un Mac y un PC. Deja en las cajas del PC el Pokémon que quieras cambiar, guarda dentro del juego y abre **Partida > Intercambiar Pokémon…**, o habla con la recepcionista central del Club Wi-Fi. Una persona crea un código y se lo pasa a la otra, que lo escribe y pulsa **Unirse**.

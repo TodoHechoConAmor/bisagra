@@ -21,7 +21,7 @@ foreach(f core interp machine bios mmio system video gpu2d gx png cart spi sound
   list(APPEND RTS ${RT}/${f}.cpp)
 endforeach()
 add_subdirectory(melon/libslirp EXCLUDE_FROM_ALL)
-set(COMUN app.cpp guion.cpp wifi.cpp melon/Wifi.cpp melon/WifiAP.cpp melon/SPI_Firmware.cpp melon/Net_Slirp.cpp ajustes.cpp cajas.cpp display.cpp render_gl.cpp ${RTS})
+set(COMUN app.cpp guion.cpp azar.cpp wifi.cpp melon/Wifi.cpp melon/WifiAP.cpp melon/SPI_Firmware.cpp melon/Net_Slirp.cpp ajustes.cpp cajas.cpp display.cpp render_gl.cpp ${RTS})
 if(WIN32)
   # lo que se genera: la lista de lo que el programa ofrece a la DLL de la traducción, y los recursos
   set(GEN ${CMAKE_BINARY_DIR}/gen)
