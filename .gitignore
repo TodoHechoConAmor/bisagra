@@ -1,0 +1,13 @@
+dep/
+port/SDL3-3.4.22
+build/
+nds-nx/core/target/
+publicar/
+*.nds
+*.sav
+*.pem
+*.dylib
+*.app
+*.dmg
+.DS_Store
+__pycache__/

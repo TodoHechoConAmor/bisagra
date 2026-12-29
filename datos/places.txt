@@ -1,0 +1,89 @@
+[    0:000 7] ARM7: 03800000 interpreted (lr 02380038): no module holds it
+[    0:036 7] ARM7: 0380FB78 interpreted (lr 00000000): no module holds it
+[    0:000 9] ARM9: 01FF8000 interpreted (lr 02004878): no module holds it
+[ 1021:262 9] ARM9: 01FF8021 interpreted (lr 0204C6C5): no module holds it
+[ 8630:093 9] ARM9: 02154EFD interpreted (lr 0217E553): no module holds it
+[ 8630:109 9] ARM9: 02154F31 interpreted (lr 0217E583): no module holds it
+[ 6380:108 9] ARM9: 0218092C interpreted (lr 020167B9): no module holds it
+[ 6394:193 9] ARM9: 021809D8 interpreted (lr 02168D57): no module holds it
+[ 6380:022 9] ARM9: 02180A84 interpreted (lr 02016751): no module holds it
+[ 7662:019 9] ARM9: 02180B30 interpreted (lr 0217D1A3): no module holds it
+[ 6380:015 9] ARM9: 02180BDC interpreted (lr 020166F7): no module holds it
+[  118:034 9] ARM9: 021BED55 interpreted (lr 0200722F): no module holds it
+[ 2596:244 9] ARM9: a jump to 02020323, not known beforehand (for 01FFA3F3): interpreted
+[ 2596:251 9] ARM9: a jump to 02020337, not known beforehand (for 01FFA3F3): interpreted
+[ 2596:253 9] ARM9: a jump to 0202033B, not known beforehand (for 01FFA3F3): interpreted
+[ 5309:112 9] ARM9: a jump to 02020343, not known beforehand (for 01FFA3F3): interpreted
+[ 5309:164 9] ARM9: a jump to 02020347, not known beforehand (for 01FFA3F3): interpreted
+[ 5309:164 9] ARM9: a jump to 0202034F, not known beforehand (for 01FFA3F3): interpreted
+[ 5309:164 9] ARM9: a jump to 02020357, not known beforehand (for 01FFA3F3): interpreted
+[ 5309:164 9] ARM9: a jump to 0202035F, not known beforehand (for 01FFA3F3): interpreted
+[ 5309:164 9] ARM9: a jump to 02020367, not known beforehand (for 01FFA3F3): interpreted
+[ 5309:164 9] ARM9: a jump to 0202036F, not known beforehand (for 01FFA3F3): interpreted
+[ 3021:246 9] ARM9: a jump to 02020377, not known beforehand (for 01FFA3F3): interpreted
+[ 1304:204 9] ARM9: a jump to 0202038B, not known beforehand (for 01FFA3F3): interpreted
+[ 1304:204 9] ARM9: a jump to 02020393, not known beforehand (for 01FFA3F3): interpreted
+[ 1304:191 9] ARM9: a jump to 02020397, not known beforehand (for 01FFA3F3): interpreted
+[ 2597:008 9] ARM9: a jump to 020203E7, not known beforehand (for 01FFA3F3): interpreted
+[  122:193 9] ARM9: a jump to 020765D5, not known beforehand (for 02046C73): interpreted
+[  467:193 9] ARM9: a jump to 020765ED, not known beforehand (for 02046C73): interpreted
+[ 1198:009 9] ARM9: a jump to 0207660B, not known beforehand (for 02046C73): interpreted
+[ 1296:204 9] ARM9: a jump to 02076667, not known beforehand (for 02046C73): interpreted
+[   16:013 9] ARM9: a jump to 0207EC6F, not known beforehand (for 0207CB45): interpreted
+[ 6623:196 9] ARM9: a jump to 021A9983, not known beforehand (for 021A9CE1): interpreted
+[ 3444:195 9] ARM9: a jump to 021B0C47, not known beforehand (for 021B1471): interpreted
+[ 3873:226 9] ARM9: a jump to 021B0C63, not known beforehand (for 021B1471): interpreted
+[ 3873:209 9] ARM9: a jump to 021B0C7D, not known beforehand (for 021B1471): interpreted
+[ 5309:230 9] ARM9: a jump to 021B0C97, not known beforehand (for 021B1471): interpreted
+[ 3873:208 9] ARM9: a jump to 021B0CE1, not known beforehand (for 021B1471): interpreted
+[ 5308:213 9] ARM9: a jump to 021B0D2D, not known beforehand (for 021B1471): interpreted
+[ 3444:218 9] ARM9: a jump to 021B0DE5, not known beforehand (for 021B1471): interpreted
+[ 3873:210 9] ARM9: a jump to 021B0E17, not known beforehand (for 021B14B9): interpreted
+[ 3873:221 9] ARM9: a jump to 021B1001, not known beforehand (for 021B1471): interpreted
+[ 5309:187 9] ARM9: a jump to 021B1041, not known beforehand (for 021B1471): interpreted
+[ 3449:195 9] ARM9: a jump to 021B111F, not known beforehand (for 021B15AB): interpreted
+[ 4069:195 9] ARM9: a jump to 021B112F, not known beforehand (for 021B15AB): interpreted
+[ 3876:197 9] ARM9: a jump to 021B113F, not known beforehand (for 021B15AB): interpreted
+[ 5845:199 9] ARM9: a jump to 021B114F, not known beforehand (for 021B15AB): interpreted
+[ 3876:195 9] ARM9: a jump to 021B1187, not known beforehand (for 021B15AB): interpreted
+[ 5427:195 9] ARM9: a jump to 021B11BF, not known beforehand (for 021B15AB): interpreted
+[ 3449:195 9] ARM9: a jump to 021B1245, not known beforehand (for 021B15AB): interpreted
+[ 3901:195 9] ARM9: a jump to 021B1269, not known beforehand (for 021B15AB): interpreted
+[ 4069:195 9] ARM9: a jump to 021B13DB, not known beforehand (for 021B15AB): interpreted
+[ 5845:195 9] ARM9: a jump to 021B1409, not known beforehand (for 021B15AB): interpreted
+[ 3455:195 9] ARM9: a jump to 021B4C5D, not known beforehand (for 021B4C3D): interpreted
+[ 2061:196 9] ARM9: a jump to 023C2DF1, not known beforehand (for 021BA855): interpreted
+[ 7649:219 9] ARM9: a jump to 023C3C7D, not known beforehand (for 0217D31D): interpreted
+[ 2061:195 9] ARM9: a jump to 023C3F65, not known beforehand (for 021815EB): interpreted
+[ 4026:195 9] ARM9: a jump to 023C7091, not known beforehand (for 021B6F5F): interpreted
+[ 2598:070 9] ARM9: a jump to 023C7165, not known beforehand (for 021BC6E9): interpreted
+[ 6381:194 9] ARM9: a jump to 023C7191, not known beforehand (for 02199DC3): interpreted
+[ 3875:151 9] ARM9: a jump to 023C71C9, not known beforehand (for 021A86F1): interpreted
+[ 3444:257 9] ARM9: a jump to 023C72E9, not known beforehand (for 021BC927): interpreted
+[ 3875:151 9] ARM9: a jump to 023C8121, not known beforehand (for 021A7FED): interpreted
+[ 3468:195 9] ARM9: a jump to 023C8AC9, not known beforehand (for 06899FC3): interpreted
+[ 3469:195 9] ARM9: a jump to 023C8AE1, not known beforehand (for 06899FDF): interpreted
+[ 3873:205 9] ARM9: a jump to 023C8E01, not known beforehand (for 01FFEECD): interpreted
+[ 5309:025 9] ARM9: a jump to 023C8EB9, not known beforehand (for 01FFA17F): interpreted
+[ 3873:195 9] ARM9: a jump to 023C8F81, not known beforehand (for 0219F6A5): interpreted
+[ 5309:025 9] ARM9: a jump to 023C8FA9, not known beforehand (for 021A8C5F): interpreted
+[ 3455:198 9] ARM9: a jump to 023C9005, not known beforehand (for 01FFB50B): interpreted
+[ 3873:204 9] ARM9: a jump to 023C9111, not known beforehand (for 021A3B57): interpreted
+[ 2595:193 9] ARM9: a jump to 023C9BD5, not known beforehand (for 02199B69): interpreted
+[ 2596:220 9] ARM9: a jump to 023C9D3D, not known beforehand (for 0219CD97): interpreted
+[ 3444:257 9] ARM9: a jump to 023C9EBD, not known beforehand (for 021A155B): interpreted
+[ 3873:197 9] ARM9: a jump to 023CA019, not known beforehand (for 0219FA2B): interpreted
+[ 6349:215 9] ARM9: a jump to 023CA1A1, not known beforehand (for 02199C45): interpreted
+[ 3812:195 9] ARM9: a jump to 023CA5DD, not known beforehand (for 06899FC3): interpreted
+[ 3814:195 9] ARM9: a jump to 023CA625, not known beforehand (for 06899FDF): interpreted
+[ 6384:201 9] ARM9: a jump to 023CAC69, not known beforehand (for 021DF1C7): interpreted
+[ 3175:195 9] ARM9: a jump to 023CAC89, not known beforehand (for 021DFA53): interpreted
+[ 2607:150 9] ARM9: a jump to 023CAD31, not known beforehand (for 021DF279): interpreted
+[ 3910:199 9] ARM9: a jump to 023CEDF7, not known beforehand (for 021DF49B): interpreted
+[ 3910:200 9] ARM9: a jump to 023CEE59, not known beforehand (for 021E0FC1): interpreted
+[ 3873:199 9] ARM9: a jump to 023CEFD5, not known beforehand (for 021C5B6D): interpreted
+[ 2607:163 9] ARM9: a jump to 023CF411, not known beforehand (for 021DF2AF): interpreted
+[10366:019 9] ARM9: 02180B30 interpreted (lr 0217D1A3): no module holds it
+[10195:195 9] ARM9: a jump to 021A9983, not known beforehand (for 021A9CE1): interpreted
+[10818:196 9] ARM9: a jump to 023C2DF1, not known beforehand (for 021BA855): interpreted
+[10818:195 9] ARM9: a jump to 023C3F65, not known beforehand (for 021815EB): interpreted
