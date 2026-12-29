@@ -114,15 +114,29 @@ uint32_t nds_crc32(const uint8_t* p, size_t n, uint32_t crc) {
     for (; n; --n) crc = __builtin_aarch64_crc32b(crc, *p++);
     return ~crc;
 #endif
-    static uint32_t table[256];
-    if (!table[1])
+    // eight bytes at a time (little-endian hosts): the code pages are checked over and over
+    struct Table { uint32_t t[8][256]; };
+    static const Table made = [] {
+        Table m;
+        auto& table = m.t;
         for (uint32_t i = 0; i < 256; ++i) {
             uint32_t k = i;
             for (int j = 0; j < 8; ++j) k = k & 1 ? 0xEDB88320u ^ (k >> 1) : k >> 1;
-            table[i] = k;
+            table[7][i] = k;
         }
+        for (int t = 6; t >= 0; --t) for (uint32_t i = 0; i < 256; ++i) table[t][i] = table[7][table[t + 1][i] & 0xFF] ^ (table[t + 1][i] >> 8);
+        return m;
+    }();
+    const auto& table = made.t;
     crc = ~crc;
-    for (size_t i = 0; i < n; ++i) crc = table[(crc ^ p[i]) & 0xFF] ^ (crc >> 8);
+    for (; n >= 8; p += 8, n -= 8) {
+        uint32_t a, b;
+        std::memcpy(&a, p, 4); std::memcpy(&b, p + 4, 4);
+        a ^= crc;
+        crc = table[0][a & 0xFF] ^ table[1][a >> 8 & 0xFF] ^ table[2][a >> 16 & 0xFF] ^ table[3][a >> 24]
+            ^ table[4][b & 0xFF] ^ table[5][b >> 8 & 0xFF] ^ table[6][b >> 16 & 0xFF] ^ table[7][b >> 24];
+    }
+    for (; n; --n) crc = table[7][(crc ^ *p++) & 0xFF] ^ (crc >> 8);
     return ~crc;
 }
 

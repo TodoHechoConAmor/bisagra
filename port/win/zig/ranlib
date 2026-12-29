@@ -1,0 +1,2 @@
+#!/bin/sh
+exec "${0%/*}/../../../dep/zig/ziglang/zig" ranlib "$@"

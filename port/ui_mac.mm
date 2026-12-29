@@ -456,6 +456,9 @@ void ui_pad_event(int code) {
     [g_ctl refresh];
 }
 void ui_refresh() { [g_ctl refresh]; }
+bool ui_command_key() { return SDL_GetModState() & SDL_KMOD_GUI; }
+std::string ui_shots_dir() { return std::string(SDL_getenv("HOME")) + "/Pictures/Bisagra"; }
+void ui_fullscreen(bool) {}
 bool ui_confirm(const char* t, const char* x, const char* yes) {
     NSAlert* a = [NSAlert new];
     a.messageText = @(t);

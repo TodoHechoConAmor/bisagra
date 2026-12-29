@@ -10,7 +10,12 @@
 #include <string>
 int ndsrun_main(int, char**);
 bool display_fast();
+#ifdef _WIN32
+#include "win/instalado.h"
+extern "C" const char nds_build_info[] = "Bisagra, Windows x64";
+#else
 extern "C" const char nds_build_info[] = "Bisagra, macOS arm64";
+#endif
 bool display_idle();
 bool cart_busy();
 void display_hide();
@@ -82,14 +87,29 @@ static int drive(char** a) {
     nds_finish();
 }
 int main(int argc, char** argv) {
+#ifdef _WIN32
+    if (argc > 1 && std::string(argv[1]) == "--cambia") return act_cambia(argc, argv);     // (win/actualizar.cpp)
+    if (argc > 1 && std::string(argv[1]) == "--desinstala") { win_init(); return desinstala(argc, argv); }
+    std::setvbuf(stdout, nullptr, _IONBF, 0);
+#endif
     if (argc > 1) {                                 // pruebas: con la traducción de BISAGRA_LIB
         const char* l = std::getenv("BISAGRA_LIB");
         if (!l || !traduccion_load(l)) { std::fprintf(stderr, "falta BISAGRA_LIB\n"); return 3; }
         return argc == 5 && std::string(argv[1]) == "--drive" ? drive(argv) : ndsrun_main(argc, argv);
     }
     NdsConfig cfg;
+#ifdef _WIN32
+    win_init();
+    if (!ui_unica()) return 0;
+    SDL_SetHint(SDL_HINT_WINDOWS_ENABLE_MENU_MNEMONICS, "1");
+    g_dir = casa();
+#else
     g_dir = std::string(SDL_getenv("HOME")) + "/Library/Application Support/Bisagra";
+#endif
     std::filesystem::create_directories(g_dir);
+#ifdef _WIN32
+    SetCurrentDirectoryW(W(g_dir).c_str());         // (no la de la app: así se puede cambiar de nombre al actualizar)
+#endif
     ajustes_load(g_dir);
     partida_backup();
     cfg.out = g_dir;
@@ -98,7 +118,11 @@ int main(int argc, char** argv) {
     cfg.save_size = 0x100000;                       // the hack writes past 512 KiB: its save is of 1 MiB
     cfg.window = true;
     std::freopen((g_dir + "/log.txt").c_str(), "w", stderr);
+#ifdef _WIN32
+    std::setvbuf(stderr, nullptr, _IONBF, 0);       // (Windows no sabe hacerlo por líneas)
+#else
     std::setvbuf(stderr, nullptr, _IOLBF, 0);
+#endif
     cfg.rom = juego_find();
     if (cfg.rom.empty() || !preparar(cfg.rom)) return 0;
     if (!nds_boot(cfg) || !display_open(true)) { crashed(); return 1; }

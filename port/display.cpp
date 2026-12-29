@@ -157,7 +157,7 @@ bool pad_on(int c) {
     const int v = SDL_GetGamepadAxis(pad, (SDL_GamepadAxis)((c - 100) / 2));
     return c & 1 ? v < -14000 : v > 14000;
 }
-bool keys_on() { return !(SDL_GetModState() & SDL_KMOD_GUI); }     // (con Cmd son órdenes del menú)
+bool keys_on() { return !ui_command_key(); }                       // (con Cmd, o Control, son órdenes del menú)
 bool act_on(int a) {
     const bool* k = SDL_GetKeyboardState(nullptr);
     return (keys_on() && ((g_aj.key[a][0] && k[g_aj.key[a][0]]) || (g_aj.key[a][1] && k[g_aj.key[a][1]]))) || (ui_active() && pad_on(g_aj.pad[a]));
@@ -195,10 +195,15 @@ void read_input() {
     spi_set_pen(pen, pen ? dx : 0, pen ? dy : 0);
 }
 
+#ifdef _WIN32
+const int kBar = 64;                            // (the title bar and the menus)
+#else
+const int kBar = 32;                            // (the title bar)
+#endif
 SDL_Rect usable() {
     SDL_Rect u{0, 0, 1280, 720};
     SDL_GetDisplayUsableBounds(win ? SDL_GetDisplayForWindow(win) : SDL_GetPrimaryDisplay(), &u);
-    u.h -= 32;                                  // (the title bar)
+    u.h -= kBar;
     return u;
 }
 void fit(float s) {                             // the window at s times the layout's size, no larger than the display
@@ -206,10 +211,10 @@ void fit(float s) {                             // the window at s times the lay
     const SDL_Rect u = usable();
     s = std::min({s, u.w / (float)L.w, u.h / (float)L.h});
     SDL_SetWindowSize(win, (int)(L.w * s), (int)(L.h * s));
-    SDL_SetWindowPosition(win, u.x + (u.w - (int)(L.w * s)) / 2, u.y + 32 + (u.h - (int)(L.h * s)) / 2);
+    SDL_SetWindowPosition(win, u.x + (u.w - (int)(L.w * s)) / 2, u.y + kBar + (u.h - (int)(L.h * s)) / 2);
 }
 std::string shot_path() {
-    const std::string d = std::string(SDL_getenv("HOME")) + "/Pictures/Bisagra";
+    const std::string d = ui_shots_dir();
     std::error_code e;
     std::filesystem::create_directories(d, e);
     char t[64];
@@ -298,6 +303,9 @@ bool display_open(bool vis) {
     }
     ctx = SDL_GL_CreateContext(win);
     if (!ctx) { nds_note("display: no OpenGL 4.1 context: %s", SDL_GetError()); return false; }
+#ifdef _WIN32
+    if (!gl_carga()) return false;
+#endif
     if (!render_init()) return false;
     comp_prog = gl_program(kCompVS, kCompFS);
     if (!comp_prog) return false;
@@ -322,14 +330,17 @@ bool display_open(bool vis) {
         nds_note("display: %s, %.2f Hz, %s", (const char*)glGetString(GL_RENDERER), hz,
                  vsync ? "with the vertical sync" : "paced by the clock");
         next_ns = SDL_GetTicksNS();
-        if (g_aj.full) SDL_SetWindowFullscreen(win, true);
+        if (g_aj.full) display_toggle_full();
     }
     return true;
 }
 
 bool display_fast() { return visible && !app_waiting() && (g_app.fastlock || act_on(ACT_FAST)); }
 
-void display_toggle_full() { SDL_SetWindowFullscreen(win, !(SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN)); }
+void display_toggle_full() {
+    ui_fullscreen(!(SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN));
+    SDL_SetWindowFullscreen(win, !(SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN));
+}
 void display_zoom(int n) {
     if (SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN) return;
     fit((float)n);
@@ -386,8 +397,8 @@ static bool events() {
             break;
         }
         case SDL_EVENT_KEY_DOWN:
-            if (ev.key.repeat || (ev.key.mod & SDL_KMOD_GUI) || ui_window_open()) break;
-            if (ev.key.scancode == SDL_SCANCODE_ESCAPE && (SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN)) { SDL_SetWindowFullscreen(win, false); break; }
+            if (ev.key.repeat || ui_command_key() || ui_window_open()) break;
+            if (ev.key.scancode == SDL_SCANCODE_ESCAPE && (SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN)) { display_toggle_full(); break; }
             for (int a = ACT_FASTLOCK; a < NACT; ++a)
                 if (g_aj.key[a][0] == ev.key.scancode || g_aj.key[a][1] == ev.key.scancode) command(a);
             break;

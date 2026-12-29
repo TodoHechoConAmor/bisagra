@@ -11,3 +11,7 @@ publicar/
 *.dmg
 .DS_Store
 __pycache__/
+*.exe
+*.dll
+*.zip
+*.res

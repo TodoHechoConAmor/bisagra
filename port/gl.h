@@ -1,8 +1,12 @@
-// The OpenGL 4.5 calls the renderer uses, on macOS's OpenGL 4.1: what 4.1 lacks
+// The OpenGL 4.5 calls the renderer uses, on OpenGL 4.1 (all that macOS has): what 4.1 lacks
 // (direct state access) is done here by binding.
 #pragma once
+#ifdef _WIN32
+#include "win/gl_win.h"
+#else
 #define GL_SILENCE_DEPRECATION
 #include <OpenGL/gl3.h>
+#endif
 #include <cstdint>
 #include <unordered_map>
 inline std::unordered_map<GLuint, GLenum> g_tex_target;

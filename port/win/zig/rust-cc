@@ -1,0 +1,10 @@
+#!/bin/bash
+# El enlazador de nds-core.exe: zig pone sus propias bibliotecas de arranque; las que pide Rust para GCC sobran.
+a=()
+for x in "$@"; do case $x in
+  -lgcc_eh) a+=(-lunwind);;
+  -lgcc|-lmsvcrt|-lmingw32|-lmingwex|-lgcc_s|-l:libpthread.a|*/crt2.o|*/rsbegin.o|*/rsend.o|-Wl,--disable-auto-image-base|-nodefaultlibs|-nostartfiles|-m64) ;;
+  -lsynchronization) a+=(-lapi-ms-win-core-synch-l1-2-0);;
+  *) a+=("$x");;
+esac; done
+exec "${0%/*}/cc" "${a[@]}"

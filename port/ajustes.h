@@ -38,7 +38,7 @@ void display_layout_changed();                  // la ventana toma la forma de l
 void display_zoom(int times);                   // ventana a N veces el tamaño de la DS
 void display_toggle_full();
 
-// ui_mac.mm
+// ui_mac.mm, win/ui.cpp
 void ui_init(SDL_Window* w);
 void ui_open_settings();
 void ui_open_updates();                         // Ajustes, por la página de actualizaciones
@@ -49,11 +49,14 @@ void ui_focus_game();
 bool ui_capturing_pad();
 void ui_pad_event(int code);
 void ui_refresh();
+bool ui_command_key();                          // está pulsada la de las órdenes del menú: esas teclas no son del juego
+std::string ui_shots_dir();                     // donde van las capturas
+void ui_fullscreen(bool on);                    // va a cambiar
 bool ui_confirm(const char* title, const char* text, const char* yes);      // «yes» o Cancelar
 bool ui_restarting();
 void ui_restart();                              // cierra y vuelve a abrir la app
 
-// intercambio.mm
+// intercambio.mm, win/intercambio.cpp
 void ui_open_trade();
 void ui_resume_trade();                         // al arrancar: el que quedó a medias, si lo hay
 bool ui_trade_open();

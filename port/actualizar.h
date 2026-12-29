@@ -12,6 +12,17 @@ enum ActEstado { ActSinEnlace, ActNada, ActMirando, ActAlDia, ActHay, ActBajando
 void act_start();                               // al arrancar: carga lo guardado y mira si hay versión nueva
 void act_alive();                               // el arranque ha ido bien: quien nos puso ya no vuelve atrás
 void act_poll();                                // en cada vuelta: el aviso, cuando toca
+#ifdef _WIN32
+int act_cambia(int argc, char** argv);          // el proceso aparte que cambia una versión por otra
+ActEstado act_state();
+std::string act_version(), act_text(), act_notes(), act_link();
+bool act_set_link(const std::string& s);
+bool act_auto();
+void act_set_auto(bool on);
+void act_check(bool asked);
+void act_install();
+extern void (*g_act_changed)();
+#endif
 #ifdef __OBJC__
 #import <Foundation/Foundation.h>
 ActEstado act_state();

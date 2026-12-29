@@ -1,7 +1,11 @@
 // El formato: el de Blanco 2 / Negro 2 (90 bloques con CRC16 y un índice, con espejo en 0xC5000) más lo del hack: dos
 // bloques B2DEXEXT (0x80000 y 0xA0000) con la Pokédex ampliada y dos SHA-256, uno de la partida y otro del propio bloque.
 #include "cajas.h"
+#ifdef _WIN32
+#include "win/sha256.h"
+#else
 #include <CommonCrypto/CommonDigest.h>
+#endif
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
