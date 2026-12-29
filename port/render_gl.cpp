@@ -561,10 +561,11 @@ static void draw_polys(const Render3dJob& J, GlTarget& T) {
     };
     auto colours = [](GLboolean on) {
 #ifdef __ANDROID__
-        if (!g_es_indexed) { glColorMask(on, on, on, on); return; }
-#endif
+        glColorMask(on, on, on, on);
+#else
         glColorMaski(0, on, on, on, on);
         glColorMaski(1, on, on, on, on);
+#endif
     };
     const GLint clear_id = (GLint)(J.clear_color >> 24 & 63), zero = 0;
     glStencilMask(0xFF);
@@ -607,8 +608,9 @@ static void draw_polys(const Render3dJob& J, GlTarget& T) {
         // (under a translucent pixel the opaque polygon's ID and side stay)
         const GLboolean own = r.kind == 0 || r.kind == 3 || r.kind == 7;
 #ifdef __ANDROID__
-        if (!g_es_indexed && !own) {
-            // one target at a time: first the fog flag, touching neither stencil nor depth, then the colour
+        if (!own) {
+            // OpenGL ES 3.0 blends every target alike (and where a driver offers more, it is not to be trusted):
+            // one target at a time, first the fog flag, touching neither stencil nor depth, then the colour
             static const GLenum to_attr[2] = {GL_NONE, GL_COLOR_ATTACHMENT1}, to_color[2] = {GL_COLOR_ATTACHMENT0, GL_NONE}, both[2] = {GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1};
             const bool mix = J.disp3dcnt & 8;
             glDrawBuffers(2, to_attr);
@@ -627,12 +629,8 @@ static void draw_polys(const Render3dJob& J, GlTarget& T) {
             glDrawBuffers(2, both);
             continue;
         }
-        if (!g_es_indexed) {
-            glDepthMask(GL_TRUE);
-            glDrawArrays(r.kind == 3 ? GL_LINES : GL_TRIANGLES, r.first, r.n);
-            continue;
-        }
-#endif
+        glDepthMask(GL_TRUE);
+#else
         glColorMaski(1, GL_TRUE, own, own, own);
         bool blend = (r.kind == 1 || r.kind == 2 || r.kind == 5 || r.kind == 6) && (J.disp3dcnt & 8);
         if (blend) {
@@ -648,16 +646,14 @@ static void draw_polys(const Render3dJob& J, GlTarget& T) {
             glDisablei(GL_BLEND, 1);
         }
         glDepthMask(r.kind == 1 || r.kind == 5 ? GL_FALSE : GL_TRUE);
+#endif
         glDrawArrays(r.kind == 3 ? GL_LINES : GL_TRIANGLES, r.first, r.n);
     }
-#ifdef __ANDROID__
-    if (g_es_indexed)
+#ifndef __ANDROID__
+    glDisablei(GL_BLEND, 0);
+    glDisablei(GL_BLEND, 1);
+    glColorMaski(1, GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
 #endif
-    {
-        glDisablei(GL_BLEND, 0);
-        glDisablei(GL_BLEND, 1);
-        glColorMaski(1, GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-    }
     glStencilMask(0xFF);
     glDisable(GL_STENCIL_TEST);
     glDepthFunc(GL_LESS);

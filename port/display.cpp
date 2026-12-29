@@ -37,6 +37,13 @@ void spi_set_pen(bool down, int x, int y);
 // android/ui.cpp: dónde van las pantallas (lo decide Java, con los mandos táctiles) y qué se está tocando
 bool tactil_vista(int ww, int wh, float r[2][4]);
 void tactil(uint32_t& keys, bool& fast, bool& pen, int& x, int& y);
+static bool fuera;                                      // lo que dice Android, en cuanto SDL lo sabe
+static bool SDLCALL vigila(void*, SDL_Event* e) {       // (estos avisos no pasan por la cola)
+    if (e->type == SDL_EVENT_DID_ENTER_BACKGROUND) fuera = true;
+    if (e->type == SDL_EVENT_DID_ENTER_FOREGROUND) fuera = false;
+    return true;
+}
+void display_vigila() { SDL_AddEventWatch(vigila, nullptr); }
 bool g_fondo;                                           // la app no está delante: no hay dónde dibujar
 #endif
 
@@ -306,7 +313,7 @@ GLuint gl_program(const char* vs, const char* fs) {
 // What is made in the OpenGL context (on Android it can be lost, and is then made again).
 static bool graphics() {
 #ifdef __ANDROID__
-    es_load();
+    g_es_prog = 0;
     g_tex_target.clear();
     t_win = t_one = GlTarget();
 #endif
@@ -345,6 +352,7 @@ bool display_open(bool vis) {
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");     // (the settings window hears the pad too)
     std::string title = "Bisagra";
 #ifdef __ANDROID__
+    while (fuera && !SDL_HasEvent(SDL_EVENT_QUIT)) { SDL_PumpEvents(); SDL_Delay(50); }     // (SDL, si espera ella, no se entera de que la app ha vuelto)
     win = SDL_CreateWindow(title.c_str(), 384, 576, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_FULLSCREEN);
 #else
     win = SDL_CreateWindow(title.c_str(), 384, 576,
@@ -379,7 +387,7 @@ bool display_open(bool vis) {
         nds_note("display: %s, %.2f Hz, %s", (const char*)glGetString(GL_RENDERER), hz,
                  vsync ? "with the vertical sync" : "paced by the clock");
 #ifdef __ANDROID__
-        nds_note("display: %s, %s", (const char*)glGetString(GL_VERSION), g_es_indexed ? "indexed blending" : "blending in two passes");
+        nds_note("display: %s", (const char*)glGetString(GL_VERSION));
 #endif
         next_ns = SDL_GetTicksNS();
 #ifndef __ANDROID__
@@ -422,6 +430,27 @@ void ui_fondo(bool on);
 void ui_captura(const std::string& p);
 void tareas();
 #endif
+#ifdef __ANDROID__
+// Al salir de delante, SDL suelta la ventana. El contexto sigue valiendo sin ella: los fotogramas de app_guarda() dibujan ahí.
+static bool sin_ventana(bool on) { return eglMakeCurrent(SDL_EGL_GetCurrentDisplay(), EGL_NO_SURFACE, EGL_NO_SURFACE, on ? (EGLContext)ctx : EGL_NO_CONTEXT); }
+static bool cambia_fondo() {
+    static bool rehace;
+    if (g_fondo == fuera) return true;
+    g_fondo = fuera;
+    if (g_fondo) {
+        rehace = !sin_ventana(true);
+        if (rehace) nds_note("display: no context without a window (%x)", eglGetError());
+        ui_fondo(true);
+        sin_ventana(false);
+        return true;
+    }
+    if (rehace && !graphics()) return false;
+    rehace = false;
+    ui_fondo(false);
+    next_ns = SDL_GetTicksNS();
+    return true;
+}
+#endif
 // The host's events; false: the app is to close.
 static bool events() {
     SDL_Event ev;
@@ -435,8 +464,6 @@ static bool events() {
             ajustes_save();
             return false;
 #ifdef __ANDROID__
-        case SDL_EVENT_DID_ENTER_BACKGROUND: g_fondo = true; ui_fondo(true); break;
-        case SDL_EVENT_DID_ENTER_FOREGROUND: g_fondo = false; ui_fondo(false); next_ns = SDL_GetTicksNS(); break;
         case SDL_EVENT_RENDER_DEVICE_RESET:
             nds_note("display: the OpenGL context was lost: made again");
             last_pic = 0;
@@ -487,6 +514,7 @@ static bool events() {
     }
 #ifdef __ANDROID__
     tareas();
+    if (!cambia_fondo()) return false;
 #endif
     title();
     return true;

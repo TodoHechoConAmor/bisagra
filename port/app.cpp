@@ -18,6 +18,7 @@ extern "C" const char nds_build_info[] = "Bisagra, Windows x64";
 #elif defined(__ANDROID__)
 #include "android/sistema.h"
 extern bool g_fondo;
+void display_vigila();
 extern "C" const char nds_build_info[] = "Bisagra, Android arm64";
 #else
 extern "C" const char nds_build_info[] = "Bisagra, macOS arm64";
@@ -149,6 +150,7 @@ int main(int argc, char** argv) {
     SDL_SetHint(SDL_HINT_ANDROID_BLOCK_ON_PAUSE, "0");      // (un intercambio sigue aunque se cambie de app para pasar el código)
     SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1");
     if (!SDL_Init(SDL_INIT_VIDEO)) return 1;
+    display_vigila();
 #else
     g_dir = std::string(SDL_getenv("HOME")) + "/Library/Application Support/Bisagra";
 #endif
@@ -174,7 +176,12 @@ int main(int argc, char** argv) {
 #endif
     cfg.rom = juego_find();
     if (cfg.rom.empty() || !preparar(cfg.rom)) return 0;
-    if (!nds_boot(cfg) || !display_open(true)) { crashed(); return 1; }
+    if (!nds_boot(cfg) || !display_open(true)) {
+#ifdef __ANDROID__
+        if (SDL_HasEvent(SDL_EVENT_QUIT)) return 0;     // (la han cerrado antes de volver a ella)
+#endif
+        crashed(); return 1;
+    }
     audio_open(true, "");
     g_exit_hook = crashed;
     gpu2d_threads(2);

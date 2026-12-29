@@ -173,7 +173,7 @@ final class Paneles extends FrameLayout {
         salir = sal;
         c.addView(texto(mal ? "Ese archivo no sirve" : "Elige tu Boundless Black 2", 26, TEXTO, true));
         c.addView(texto(mal ? why : "Bisagra no incluye el juego. Elige tu archivo .nds de Pokémon Boundless Black 2 (o el .zip que lo lleve). Se guarda una copia y no hay que volver a elegirlo, tampoco al actualizar.", 16, GRIS, false), lp(-1, -2, 0, 12));
-        if (!mal) c.addView(texto("Después se prepara para este móvil, una sola vez. Ten a mano el cargador: tarda un buen rato y hacen falta unos 1,6 GB libres; al acabar ocupa 700 MB.", 16, GRIS, false), lp(-1, -2, 0, 12));
+        if (!mal) c.addView(texto("Después se prepara para este móvil, una sola vez. Ten a mano el cargador: tarda un buen rato y hacen falta unos 1,6 GB libres. Al acabar, la app ocupa unos 900 MB en total.", 16, GRIS, false), lp(-1, -2, 0, 12));
         c.addView(boton("Elegir archivo…", true, elige), lp(-1, -2, 0, 28));
         c.addView(boton("Salir", false, sal), lp(-1, -2, 0, 12));
     }
