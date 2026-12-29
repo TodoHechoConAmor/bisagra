@@ -175,7 +175,8 @@ int act_cambia(int c, char** a) {
     if (!mueve(app, old)) { std::puts("no se puede quitar la anterior"); escribe(wk + "/fallo", "permiso"); quita(fresh); abre(); return 1; }
     if (!mueve(fresh + "/Bisagra", app)) { std::puts("no se puede poner la nueva"); mueve(old, app); escribe(wk + "/fallo", "permiso"); quita(fresh); abre(); return 1; }
     HANDLE h = abre();
-    for (int i = 0; h && i < std::atoi(a[7]) * 10; ++i) {
+    for (int i = 0, muerta = 0; h && i < std::atoi(a[7]) * 10 && muerta < 20; ++i) {     // (si se cierra sin dar señal, no se espera más)
+        if (WaitForSingleObject(h, 0) == WAIT_OBJECT_0) ++muerta;
         if (lee(wk + "/viva") == v) { std::printf("%s en marcha\n", v.c_str()); quita(old); quita(fresh); return 0; }
         Sleep(100);
     }

@@ -14,3 +14,4 @@ cargo build --locked --release --target x86_64-pc-windows-gnu --manifest-path nd
 cmake -G Ninja -S port -B build/win -DCMAKE_TOOLCHAIN_FILE=$W/port/win/zig.cmake -DCMAKE_BUILD_TYPE=Release >/dev/null
 ninja -C build/win bisagra instalador
 dep/zig/ziglang/zig clang --target=x86_64-pc-windows-gnu -march=x86-64-v2 -nostdinc -nostdinc++ -O1 -c port/win/apoyo.cpp -o build/win/apoyo.o
+for x in bisagra instalador; do grep -qa 'activeCodePage' build/win/$x.exe || { echo "a $x.exe le falta el manifiesto"; exit 1; }; done

@@ -37,6 +37,7 @@ if(WIN32)
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/win/recursos.py ${CMAKE_CURRENT_SOURCE_DIR}/../icono.icns ${VER} ${GEN}
     COMMAND ${ZIG} rc /:no-preprocess /fo ${GEN}/bisagra.res ${GEN}/bisagra.rc
     COMMAND ${ZIG} rc /:no-preprocess /fo ${GEN}/instalador.res ${GEN}/instalador.rc)
+  set_source_files_properties(${GEN}/bisagra.res ${GEN}/instalador.res PROPERTIES EXTERNAL_OBJECT TRUE GENERATED TRUE)
   add_executable(bisagra WIN32 ${COMUN} win/win.cpp win/coro.cpp win/traduccion.cpp win/gl_win.cpp win/juego.cpp win/preparar.cpp win/actualizar.cpp win/instalado.cpp
     win/zip.cpp win/trato.cpp win/intercambio.cpp win/ui.cpp win/teclas.cpp ${GEN}/exporta.cpp ${GEN}/bisagra.res)
   target_compile_options(bisagra PRIVATE -include ${CMAKE_CURRENT_SOURCE_DIR}/win/localtime.h)
