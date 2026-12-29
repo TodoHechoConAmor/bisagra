@@ -115,6 +115,8 @@ bool escribe(const std::string& p, const std::string& d) {
     return ok && !rename(t.c_str(), p.c_str());
 }
 
+void borra(const std::string& p) { DeleteFileW(W(p).c_str()); }
+
 // ---- red ----
 static void pide(const Peticion& p, Http& t, Respuesta& r, const std::function<void(int)>& cabeza, const std::function<void(std::string)>& trozo) {
     static HINTERNET ses = [] {
@@ -229,33 +231,6 @@ std::string aes256ctr(const std::string& k, const std::string& iv, const std::st
     return r;
 }
 std::string al_azar(size_t n) { std::string r(n, 0); if (BCryptGenRandom(nullptr, (PUCHAR)r.data(), (ULONG)n, BCRYPT_USE_SYSTEM_PREFERRED_RNG)) std::abort(); return r; }
-std::string hex(const std::string& d) { std::string r; char t[3]; for (unsigned char c : d) { std::snprintf(t, 3, "%02x", c); r += t; } return r; }
-static const char k64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-std::string b64(const std::string& d) {
-    std::string r;
-    for (size_t i = 0; i < d.size(); i += 3) {
-        uint32_t v = 0;
-        for (size_t j = 0; j < 3; ++j) v = v << 8 | (i + j < d.size() ? (uint8_t)d[i + j] : 0);
-        for (size_t j = 0; j < 4; ++j) r += j <= d.size() - i ? k64[v >> (18 - 6 * j) & 63] : '=';
-    }
-    return r;
-}
-bool unb64(const std::string& s, std::string& d) {
-    d.clear();
-    if (s.empty() || s.size() % 4) return false;
-    for (size_t i = 0; i < s.size(); i += 4) {
-        uint32_t v = 0;
-        int pad = 0;
-        for (size_t j = 0; j < 4; ++j) {
-            const char c = s[i + j];
-            const char* p = c ? std::strchr(k64, c) : nullptr;
-            if (c == '=' && i + 4 == s.size() && j >= 2) ++pad; else if (!p || pad) return false;
-            v = v << 6 | (uint32_t)(p ? p - k64 : 0);
-        }
-        for (int j = 0; j < 3 - pad; ++j) d += (char)(v >> (16 - 8 * j));
-    }
-    return true;
-}
 bool firma_ok(const std::string& k, const std::string& d, const std::string& der) {
     if (k.size() != 65 || k[0] != 4 || d.empty() || der.size() < 8 || der[0] != 0x30 || (size_t)(uint8_t)der[1] + 2 != der.size()) return false;
     std::string rs;
@@ -289,96 +264,6 @@ bool firma_ok(const std::string& k, const std::string& d, const std::string& der
     return ok;
 }
 
-// ---- JSON ----
-const Json& Json::operator[](const char* k) const { static const Json nada; auto i = o.find(k); return i == o.end() ? nada : i->second; }
-std::string Json::texto(size_t max) const { return tipo == Texto && W(s).size() <= max ? s : ""; }
-static std::string cita(const std::string& x) {
-    const std::string s = U(W(x));                          // (siempre UTF-8 válido: un Mac no lee otra cosa)
-    std::string r = "\"";
-    char t[8];
-    for (unsigned char c : s) {
-        if (c == '"' || c == '\\') { r += '\\'; r += (char)c; }
-        else if (c < 32) { std::snprintf(t, sizeof t, "\\u%04x", c); r += t; }
-        else r += (char)c;
-    }
-    return r + "\"";
-}
-std::string Json::dump() const {
-    std::string r;
-    switch (tipo) {
-    case Nada: return "null";
-    case Bool: return n ? "true" : "false";
-    case Num: { char t[40]; std::snprintf(t, sizeof t, n == std::floor(n) && std::fabs(n) < 9e15 ? "%.0f" : "%.17g", n); return t; }
-    case Texto: return cita(s);
-    case Lista: for (auto& x : l) r += (r.empty() ? "" : ",") + x.dump(); return "[" + r + "]";
-    case Objeto: for (auto& x : o) r += (r.empty() ? "" : ",") + cita(x.first) + ":" + x.second.dump(); return "{" + r + "}";
-    }
-    return r;
-}
-namespace {
-struct Lector {
-    const char *p, *e;
-    void sp() { while (p < e && (*p == ' ' || *p == '\n' || *p == '\r' || *p == '\t')) ++p; }
-    bool lit(const char* t) { const size_t n = std::strlen(t); if ((size_t)(e - p) < n || std::memcmp(p, t, n)) return false; p += n; return true; }
-    bool u4(unsigned& v) {
-        if (e - p < 4) return false;
-        v = 0;
-        for (int i = 0; i < 4; ++i) { const char c = *p++; const int d = c >= '0' && c <= '9' ? c - '0' : (c | 32) >= 'a' && (c | 32) <= 'f' ? (c | 32) - 'a' + 10 : -1; if (d < 0) return false; v = v << 4 | (unsigned)d; }
-        return true;
-    }
-    bool str(std::string& s) {
-        if (p >= e || *p != '"') return false;
-        for (++p; p < e && *p != '"';) {
-            if (*p != '\\') { s += *p++; continue; }
-            if (++p >= e) return false;
-            const char c = *p++;
-            if (c == 'u') {
-                unsigned a, b;
-                if (!u4(a)) return false;
-                std::wstring w(1, (wchar_t)a);
-                if (a >> 10 == 0x36 && e - p >= 6 && p[0] == '\\' && p[1] == 'u') { p += 2; if (!u4(b)) return false; w += (wchar_t)b; }
-                s += U(w);
-            } else { const char* k = std::strchr("n\nt\tr\rb\bf\f", c); s += k && c != '/' && c != '"' && c != '\\' ? k[1] : c; }
-        }
-        return p < e && *p++ == '"';
-    }
-    bool val(Json& j, int hondo) {
-        sp();
-        if (p >= e || hondo > 30) return false;
-        if (*p == '"') { j.tipo = Json::Texto; return str(j.s); }
-        if (*p == '{' || *p == '[') {
-            const bool ob = *p++ == '{';
-            j.tipo = ob ? Json::Objeto : Json::Lista;
-            const char fin = ob ? '}' : ']';
-            sp();
-            if (p < e && *p == fin) { ++p; return true; }
-            for (;;) {
-                Json v;
-                std::string k;
-                sp();
-                if (ob) { if (!str(k)) return false; sp(); if (p >= e || *p++ != ':') return false; }
-                if (!val(v, hondo + 1)) return false;
-                if (ob) j.o[k] = std::move(v); else j.l.push_back(std::move(v));
-                sp();
-                if (p >= e) return false;
-                const char c = *p++;
-                if (c == fin) return true;
-                if (c != ',') return false;
-            }
-        }
-        if (lit("true")) { j = Json(true); return true; }
-        if (lit("false")) { j = Json(false); return true; }
-        if (lit("null")) return true;
-        std::string t;
-        while (p < e && (std::strchr("+-.eE", *p) || (*p >= '0' && *p <= '9')) && *p) t += *p++;
-        char* f = nullptr;
-        j.tipo = Json::Num;
-        j.n = std::strtod(t.c_str(), &f);
-        return !t.empty() && !*f;
-    }
-};
-}
-bool Json::parse(const std::string& s, Json& j) { j = Json(); Lector l{s.data(), s.data() + s.size()}; if (!l.val(j, 0)) return false; l.sp(); return l.p == l.e; }
 
 // ---- avisos y archivos ----
 static HWND duenno() {

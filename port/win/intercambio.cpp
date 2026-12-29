@@ -1,5 +1,6 @@
 // La ventana «Intercambiar Pokémon» en Windows, como intercambio.mm.
-#include "trato.h"
+#include "win.h"
+#include "../trato_cpp.h"
 #include "../ajustes.h"
 #include <algorithm>
 #include <commctrl.h>

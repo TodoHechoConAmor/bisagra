@@ -1,4 +1,6 @@
-#include "trato.h"
+#include "trato_cpp.h"
+#include <algorithm>
+#include <cstring>
 #include <ctime>
 #ifndef PLAZO
 #define PLAZO 600
@@ -300,7 +302,7 @@ void Trato::tick() {
     P s = shared_from_this();
     poll([s](bool ok, long long t) { if (ok && t && s->fase == TratoAceptado && s->yesTime && t > s->yesTime + kPlazo + kMargen) s->expire(); });
 }
-void Trato::settled() { DeleteFileW(W(archivo(dir)).c_str()); }
+void Trato::settled() { borra(archivo(dir)); }
 void Trato::close() {
     if (fase != TratoAceptado && fase != TratoHecho && fase != TratoFin && reloj) last(obj({{"t", "adios"}}));
     drop();

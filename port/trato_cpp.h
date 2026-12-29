@@ -1,8 +1,8 @@
-// El trato entre dos jugadores, igual que trato.h y trato.mm (y compatible: un Mac y un PC se entienden). El acuerdo está
-// explicado allí. Todo pasa en el hilo principal.
+// El trato entre dos jugadores en Windows y Android, igual que trato.h y trato.mm (y compatible: se entienden entre todos).
+// El acuerdo está explicado allí. Todo pasa en el hilo principal.
 #pragma once
-#include "win.h"
-#include "../cajas.h"
+#include "util.h"
+#include "cajas.h"
 enum TratoFase { TratoBusca, TratoJuntos, TratoAceptado, TratoHecho, TratoFin };
 
 struct Trato : std::enable_shared_from_this<Trato> {
