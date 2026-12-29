@@ -5,6 +5,10 @@
 <a href="https://github.com/TodoHechoConAmor/bisagra/releases/download/v1.3.0/Bisagra-1.3.0.dmg">Mac</a> ·
 <a href="https://github.com/TodoHechoConAmor/bisagra/releases/download/v1.3.0/Bisagra-1.3.0-instalador.exe">Windows</a> ·
 <a href="https://github.com/TodoHechoConAmor/bisagra/releases/download/v1.3.0/Bisagra-1.3.0.apk">Android</a></p>
+<p align="center"><b>Cómo se instala:</b>
+<a href="#instalar-en-mac">en Mac</a> ·
+<a href="#instalar-en-windows">en Windows</a> ·
+<a href="#instalar-en-android">en Android</a></p>
 
 Bisagra traduce el juego al código de tu procesador y lo ejecuta directamente, sin emular el procesador.
 
@@ -17,9 +21,9 @@ Tu propio archivo `.nds` del juego, unos 2 GB libres y uno de estos equipos:
 
 | | Sistema | Equipo | Cómo se instala |
 | --- | --- | --- | --- |
-| **Mac** | macOS 14 o posterior | Apple Silicon (M1 o posterior), no Intel | [Pasos](#instalar-en-mac) |
-| **Windows** | Windows 10 (1903) o posterior, de 64 bits | Gráfica con OpenGL 4.1 y sus controladores al día | [Pasos](#instalar-en-windows) |
-| **Android** | Android 10 o posterior | Procesador ARM de 64 bits (casi todos); mejor con 4 GB de memoria o más | [Pasos](#instalar-en-android) |
+| **Mac** | macOS 14 o posterior | Apple Silicon (M1 o posterior), no Intel | [Instalar en Mac](#instalar-en-mac) |
+| **Windows** | Windows 10 (1903) o posterior, de 64 bits | Gráfica con OpenGL 4.1 y sus controladores al día | [Instalar en Windows](#instalar-en-windows) |
+| **Android** | Android 10 o posterior | Procesador ARM de 64 bits (casi todos); mejor con 4 GB de memoria o más | [Instalar en Android](#instalar-en-android) |
 
 > [!NOTE]
 > Las versiones de Windows y Android son nuevas: la primera solo se ha probado con Wine y la segunda, en emuladores de Android. Si algo falla en tu equipo, [cuéntalo aquí](https://github.com/TodoHechoConAmor/bisagra/issues).
@@ -70,14 +74,30 @@ Después la tienes en el menú Inicio. Si prefieres no instalar nada, [Bisagra-1
 
 ## Instalar en Android
 
-1. **Descarga** en el móvil [Bisagra-1.3.0.apk](https://github.com/TodoHechoConAmor/bisagra/releases/download/v1.3.0/Bisagra-1.3.0.apk) y ábrelo.
-2. **Permite la instalación.** Como no viene de Google Play, Android te pide permiso para instalar desde el navegador: actívalo, vuelve atrás y pulsa **Instalar**. Si Play Protect avisa de que no la conoce, elige instalarla de todas formas.
-3. **Elige tu juego**: pulsa **Elegir archivo…** y busca tu `.nds` (o el `.zip` que lo lleve). Bisagra guarda una copia, y después puedes borrar la tuya de Descargas.
-4. **Espera a que se prepare**, mejor con el cargador puesto. Solo pasa la primera vez. Tarda más que en un ordenador, según el móvil; puedes usar otras aplicaciones o apagar la pantalla mientras. Si pulsas **Salir y seguir luego**, la próxima vez continúa por donde iba.
+### 1. Descarga la aplicación
+
+Abre esta página en el móvil y descarga [Bisagra-1.3.0.apk](https://github.com/TodoHechoConAmor/bisagra/releases/download/v1.3.0/Bisagra-1.3.0.apk). Si el navegador avisa de que el archivo puede ser peligroso, elige descargarlo de todas formas: lo dice de cualquier `.apk`.
+
+### 2. Permite la instalación
+
+Abre el archivo descargado. Como no viene de Google Play, Android te pide permiso para instalar aplicaciones desde el navegador: actívalo, vuelve atrás y pulsa **Instalar**. Si Play Protect avisa de que no la conoce, elige instalarla de todas formas.
+
+### 3. Elige tu juego
+
+Abre **Bisagra**, pulsa **Elegir archivo…** y busca tu `.nds` (o el `.zip` que lo lleve). Bisagra guarda una copia, y después puedes borrar la tuya de Descargas.
+
+### 4. Espera a que se prepare
+
+Solo pasa la primera vez. Tarda más que en un ordenador, según el móvil: mejor con el cargador puesto. Puedes usar otras aplicaciones o apagar la pantalla mientras. Si pulsas **Salir y seguir luego**, la próxima vez continúa por donde iba. Al terminar, el juego se abre solo.
 
 <img src="docs/img/android.png" width="640" alt="En un móvil: elegir el archivo, la preparación y el intercambio">
 
-Los mandos salen en la pantalla, y la pantalla inferior del juego se toca con el dedo. El botón **☰** (o el gesto de «atrás») abre el menú: partida, ajustes, intercambio y actualizaciones. Con el móvil tumbado cambia la colocación de las dos pantallas, y al conectar un mando los botones de la pantalla se esconden.
+### Cómo se juega en el móvil
+
+- Los mandos salen en la pantalla, y la pantalla inferior del juego se toca con el dedo.
+- El botón **☰** (o el gesto de «atrás») abre el menú: partida, ajustes, intercambio y actualizaciones.
+- Con el móvil tumbado cambia la colocación de las dos pantallas.
+- Al conectar un mando, los botones de la pantalla se esconden.
 
 ## Controles
 
