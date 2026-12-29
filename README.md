@@ -1,29 +1,93 @@
-# Bisagra
+<p align="center"><img src="docs/img/icono.png" width="128" alt="Icono de Bisagra: una consola de dos pantallas abierta"></p>
+<h1 align="center">Bisagra</h1>
+<p align="center">Juega en tu Mac, a código nativo, a un juego de dos pantallas que ya tengas.</p>
+<p align="center"><a href="https://github.com/TodoHechoConAmor/bisagra/releases/latest"><b>Descargar la última versión</b></a></p>
 
-Programa para Mac con Apple Silicon (macOS 14 o posterior) que traduce a código nativo un juego de dos pantallas que ya tengas y lo ejecuta, sin emular el procesador.
+Bisagra traduce el juego a código de Apple Silicon y lo ejecuta directamente, sin emular el procesador.
 
-**No incluye ningún juego, ni partes de ninguno, y aquí no se dice dónde conseguirlos.** Funciona con un solo archivo `.nds`: el fangame en español Boundless Black 2 (el programa comprueba que es la versión exacta). La traducción se hace en tu Mac, a partir de tu archivo, y no sale de él. No la compartas.
+> [!IMPORTANT]
+> **No incluye ningún juego, ni partes de ninguno, y aquí no se dice dónde conseguirlos.** Funciona con un solo archivo `.nds`: el fangame en español Boundless Black 2, en su versión exacta. La traducción se hace en tu Mac y no sale de él. No la compartas.
 
-Proyecto de aficionados, gratuito. No tiene relación con Nintendo, Creatures, GAME FREAK ni The Pokémon Company, ni su aprobación. Las marcas son de sus dueños.
+## Qué necesitas
+
+- Un Mac con Apple Silicon (M1 o posterior). No funciona en los Mac con Intel.
+- macOS 14 o posterior.
+- Tu propio archivo `.nds` del juego.
+- 1,2 GB libres mientras se prepara.
 
 ## Instalar
 
-1. Descarga el `.dmg` de [la última versión](../../releases/latest) y arrastra Bisagra a Aplicaciones.
-2. Ábrela. macOS la bloqueará la primera vez, porque no lleva firma de Apple: ve a Ajustes del Sistema > Privacidad y seguridad y pulsa «Abrir igualmente».
-3. Elige tu archivo `.nds`. Se guarda una copia; no hay que volver a elegirlo.
-4. Espera a que se prepare. Solo pasa la primera vez y tarda unos minutos. Necesita 1,2 GB libres mientras tanto.
+### 1. Descarga y arrastra
 
-## Actualizar
+Descarga el archivo `.dmg` de [la última versión](https://github.com/TodoHechoConAmor/bisagra/releases/latest). Los demás archivos no te hacen falta: los usa Bisagra para actualizarse. Abre el `.dmg` y arrastra **Bisagra** a **Aplicaciones**.
 
-Bisagra avisa cuando hay una versión nueva, y se instala desde Ajustes > Actualizaciones. Guarda antes dentro del juego. La partida, los ajustes y tu archivo no se tocan. Solo se aceptan versiones firmadas con la clave de este proyecto.
+<img src="docs/img/1-instalar.png" width="490" alt="Ventana del instalador, con Bisagra y la carpeta Aplicaciones">
+
+### 2. Ábrela por primera vez
+
+macOS la bloqueará, porque no lleva la firma de pago de Apple. Pulsa **Aceptar**, no «Trasladar a la Papelera».
+
+<img src="docs/img/2-bloqueo.png" width="360" alt="Aviso de macOS: No se ha abierto Bisagra">
+
+### 3. Autorízala
+
+Abre **Ajustes del Sistema > Privacidad y seguridad**, baja hasta **Seguridad** y pulsa **Abrir igualmente**. Solo hay que hacerlo una vez.
+
+<img src="docs/img/3-autorizar.png" width="558" alt="Ajustes del Sistema, apartado Seguridad, con el botón Abrir igualmente">
+
+Si no ves el botón, intenta abrir Bisagra otra vez y vuelve a mirar.
+
+### 4. Elige tu juego
+
+Pulsa **Elegir archivo…** y busca tu `.nds`. Bisagra guarda una copia, así que no tendrás que volver a elegirlo.
+
+<img src="docs/img/4-elegir.png" width="360" alt="Ventana que pide elegir el archivo .nds">
+
+### 5. Espera a que se prepare
+
+Solo pasa la primera vez y suele tardar unos minutos. Si pulsas **Salir y seguir luego**, la próxima vez continúa por donde iba. Al terminar, el juego se abre solo.
+
+<img src="docs/img/5-preparar.png" width="480" alt="Ventana Preparando el juego, con una barra de progreso">
 
 ## Controles
 
-Se cambian en Ajustes (⌘,). Flechas: moverse. X / Z / S / A: botones A / B / X / Y. Q / W: L / R. Intro / Retroceso: START / SELECT. Ratón: pantalla táctil. Tab: avance rápido. P: pausa. F: pantalla completa. F12: captura. M: silenciar. También valen los mandos USB y Bluetooth.
+Se cambian en **Bisagra > Ajustes…** (⌘,). El ratón hace de lápiz en la pantalla táctil. También valen los mandos USB y Bluetooth.
+
+<img src="docs/img/controles.png" width="640" alt="Ajustes de los controles, con la tecla y el botón del mando de cada acción">
+
+En **Pantalla** eliges cómo se colocan las dos pantallas y la resolución del 3D.
+
+<img src="docs/img/pantalla.png" width="480" alt="Ajustes de pantalla">
+
+## Actualizar
+
+Bisagra avisa cuando hay una versión nueva. **Guarda antes dentro del juego** y pulsa **Actualizar**: se descarga, se instala y se vuelve a abrir. Tu partida, tus ajustes y tu archivo no se tocan. También puedes hacerlo desde **Ajustes > Actualizaciones**.
+
+<img src="docs/img/actualizar.png" width="360" alt="Aviso de que hay una versión nueva">
+
+Solo se aceptan versiones firmadas con la clave de este proyecto.
 
 ## Intercambiar por internet
 
-Menú Partida > Intercambiar, o la recepcionista central del Club Wi-Fi. Una persona crea un código y se lo pasa a la otra. Los mensajes van cifrados con ese código y pasan por el servicio público [ntfy.sh](https://ntfy.sh). El wifi original del juego no funciona.
+Funciona entre casas distintas. Deja en las cajas del PC el Pokémon que quieras cambiar, guarda dentro del juego y abre **Partida > Intercambiar Pokémon…**, o habla con la recepcionista central del Club Wi-Fi. Una persona crea un código y se lo pasa a la otra, que lo escribe y pulsa **Unirse**.
+
+<img src="docs/img/intercambiar.png" width="640" alt="Ventana para crear un código de intercambio o unirse con uno">
+
+Los mensajes van cifrados con ese código y pasan por el servicio público [ntfy.sh](https://ntfy.sh). El wifi original del juego no funciona y no hay combates por internet.
+
+## Si algo falla
+
+| Qué pasa | Qué hacer |
+| --- | --- |
+| «Ese archivo no sirve» | No es la versión exacta del juego, o el archivo está dañado. |
+| No deja actualizar | Mueve Bisagra a Aplicaciones y ábrela desde allí. |
+| «Aún no hay partida» al intercambiar | Guarda primero desde el menú del juego. |
+| Has perdido o estropeado la partida | Prueba con **Partida > Restaurar copia de seguridad**. |
+| Se cierra o no arranca | [Abre un aviso](https://github.com/TodoHechoConAmor/bisagra/issues) y pega el contenido de `log.txt`. No adjuntes el juego. |
+
+Todo se guarda en `~/Library/Application Support/Bisagra`. Para abrirla: Finder > Ir > Ir a la carpeta…
+
+**Desinstalar:** lleva Bisagra a la Papelera. Si borras también esa carpeta, **perderás la partida**; antes puedes guardarla con **Partida > Exportar partida…**.
 
 ## Compilar
 
@@ -31,6 +95,8 @@ Hacen falta las herramientas de Apple, Rust, cmake y ninja. No hace falta ningú
 
     ./compilar.sh && ./empaquetar.sh
 
-## Licencia
+## Licencia y aviso
 
 [GPL-3.0](LICENSE). Usa código de otros proyectos: [TERCEROS.md](TERCEROS.md).
+
+Proyecto de aficionados, gratuito. No tiene relación con Nintendo, Creatures, GAME FREAK ni The Pokémon Company, ni su aprobación. Las marcas son de sus dueños.
