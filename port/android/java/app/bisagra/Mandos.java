@@ -178,7 +178,7 @@ final class Mandos extends View {
 
     // ---- el dibujo ----
     private void color(boolean on, int alfa) {
-        relleno.setColor(on ? 0xFFFFB03A : 0xFFEEF2FA); relleno.setAlpha(on ? Math.min(255, alfa * 2) : alfa * 2 / 5);
+        relleno.setColor(on ? 0xFFFFB03A : 0xFF232B42); relleno.setAlpha(Math.min(255, on ? alfa * 2 : alfa * 5 / 4));
         borde.setColor(0xFFEEF2FA); borde.setAlpha(alfa);
         letra.setColor(on ? 0xFF1C243A : 0xFFEEF2FA); letra.setAlpha(Math.min(255, alfa * 2 + 40));
     }
@@ -195,7 +195,7 @@ final class Mandos extends View {
             for (int i = 0; i < 4; ++i) {                           // una flecha en cada brazo, encendida al pulsarla
                 final int dx = i == 0 ? 1 : i == 1 ? -1 : 0, dy = i == 2 ? -1 : i == 3 ? 1 : 0;
                 color((teclas >> (DER + i) & 1) != 0, alfa);
-                relleno.setAlpha((teclas >> (DER + i) & 1) != 0 ? 255 : Math.min(255, alfa * 3 / 2));
+                if ((teclas >> (DER + i) & 1) == 0) { relleno.setColor(0xFFEEF2FA); relleno.setAlpha(Math.min(255, alfa * 2)); }
                 final float bx = x + dx * r * 0.66f, by = y + dy * r * 0.66f, f = r * 0.14f;
                 Path t = new Path();
                 t.moveTo(bx + dx * f, by + dy * f); t.lineTo(bx - dx * f + dy * f * 1.2f, by - dy * f + dx * f * 1.2f); t.lineTo(bx - dx * f - dy * f * 1.2f, by - dy * f - dx * f * 1.2f); t.close();

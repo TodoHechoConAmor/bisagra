@@ -9,6 +9,11 @@
 #include <fstream>
 #include <iterator>
 namespace fs = std::filesystem;
+#ifdef __ANDROID__
+enum { LAY_INICIAL = 2 };                       // (de pie no cuenta; con el móvil tumbado, la superior grande)
+#else
+enum { LAY_INICIAL = LAY_VERT };
+#endif
 
 Ajustes g_aj;
 AppState g_app;
@@ -18,7 +23,7 @@ const char* const kActionName[NACT] = {"A", "B", "SELECT", "START", "Derecha", "
 static const char* const kId[NACT] = {"a", "b", "select", "start", "derecha", "izquierda", "arriba", "abajo", "r", "l", "x", "y",
     "rapido", "rapido_fijo", "pausa", "completa", "captura", "silencio"};
 static struct { const char* id; int* v; int lo, hi, def; } kNum[] = {
-    {"disposicion", &g_aj.layout, 0, NLAY - 1, LAY_VERT}, {"escala_entera", &g_aj.integer, 0, 1, 0}, {"resolucion3d", &g_aj.scale3d, 0, 8, 0},
+    {"disposicion", &g_aj.layout, 0, NLAY - 1, LAY_INICIAL}, {"escala_entera", &g_aj.integer, 0, 1, 0}, {"resolucion3d", &g_aj.scale3d, 0, 8, 0},
     {"volumen", &g_aj.volume, 0, 100, 100}, {"mudo", &g_aj.mute, 0, 1, 0}, {"pausa_fondo", &g_aj.pause_bg, 0, 1, 1}, {"velocidad", &g_aj.fast, 0, 8, 4},
     {"ancho", &g_aj.win_w, 0, 16384, 0}, {"alto", &g_aj.win_h, 0, 16384, 0}, {"completa", &g_aj.full, 0, 1, 0}};
 

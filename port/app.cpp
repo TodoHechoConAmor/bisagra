@@ -126,6 +126,7 @@ int main(int argc, char** argv) {
 #ifdef __ANDROID__
     if (argc > 1) {                                 // pruebas (solo en las compilaciones de depuración): las órdenes, en entra.txt
         g_dir = casa();
+        setenv("NDS_FIXED_TIME", "1", 1);
         std::freopen((std::string(argv[4]) + "/entra.txt").c_str(), "r", stdin);
         std::freopen((std::string(argv[4]) + "/sale.txt").c_str(), "w", stdout);
         std::freopen((std::string(argv[4]) + "/log.txt").c_str(), "w", stderr);
@@ -148,6 +149,7 @@ int main(int argc, char** argv) {
     g_dir = casa();
     SDL_SetHint(SDL_HINT_ANDROID_BLOCK_ON_PAUSE, "0");      // (un intercambio sigue aunque se cambie de app para pasar el código)
     SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1");
+    if (std::filesystem::exists(g_dir + "/fps.txt")) setenv("BISAGRA_FPS", "1", 1);      // (para diagnosticar)
     if (!SDL_Init(SDL_INIT_VIDEO)) return 1;
 #else
     g_dir = std::string(SDL_getenv("HOME")) + "/Library/Application Support/Bisagra";
@@ -185,7 +187,7 @@ int main(int argc, char** argv) {
 #endif
     act_start();
     ui_resume_trade();
-    const bool fps = SDL_getenv("BISAGRA_FPS") != nullptr;
+    const bool fps = std::getenv("BISAGRA_FPS") != nullptr;
     for (;;) {
         if (app_waiting()) { if (!display_idle()) break; continue; }
         g_2d_on = true;
