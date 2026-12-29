@@ -573,6 +573,9 @@ bool display_idle() {
 
 bool display_frame() {
     if (!events()) return false;
+#ifdef __ANDROID__
+    if (g_fondo) return true;
+#endif
     if (g_cfg.input.empty()) read_input();     // a script drives the input instead
     if (g_app.shot) { g_app.shot = false; capture = shot_path(); }
 
