@@ -47,7 +47,16 @@
 
 namespace {
 
+// On OpenGL ES 3.0 (ES defined; android/gl_es.h changes the declarations) there is no noperspective: what goes linearly
+// across the screen goes multiplied by w and is divided back at the pixel (gl_FragCoord.w is 1/w). Nor
+// interpolateAtOffset: v/w and 1/w are linear, so half a pixel away they are their derivatives away. Nor
+// texture buffers: the bytes are a 1024x512 texture and the palette a 256x192 one.
 const char* kVS = R"(#version 410 core
+#ifdef ES
+#define LINEAR(v) ((v) * a_pos.w)
+#else
+#define LINEAR(v) (v)
+#endif
 layout(location = 0) in vec4 a_pos;     // screen x, y (pixels, y down), z/w depth (0-1), w (> 0)
 layout(location = 1) in vec3 a_col;     // 0-31
 layout(location = 2) in vec2 a_tc;      // texels
@@ -68,14 +77,25 @@ void main() {
     v_col = a_col;
     v_tc = a_tc;
     v_wraw = a_wraw;
-    v_z = a_pos.z;
+    v_z = LINEAR(a_pos.z);
     v_poly = a_poly;
-    v_side = a_side;
-    v_side4 = a_side4;
+    v_side = LINEAR(a_side);
+    v_side4 = LINEAR(a_side4);
 }
 )";
 
 const char* kFS = R"(#version 410 core
+#ifdef ES
+#define LINEAR(v) ((v) * gl_FragCoord.w)
+#define FETCH_TEX(a) texelFetch(u_tex, ivec2(int((a) & 1023u), int((a) >> 10)), 0).r
+#define FETCH_PAL(i) texelFetch(u_pal, ivec2(int((i) & 255u), int((i) >> 8)), 0).r
+#define CORNER(v) (((v) * fw + (dFdy((v) * fw) - dFdx((v) * fw)) * 0.5) / max(fw + (dFdy(fw) - dFdx(fw)) * 0.5, 1e-9))
+#else
+#define LINEAR(v) (v)
+#define FETCH_TEX(a) texelFetch(u_tex, int(a)).r
+#define FETCH_PAL(i) texelFetch(u_pal, int(i)).r
+#define CORNER(v) interpolateAtOffset(v, vec2(-0.5, 0.5))
+#endif
 in vec3 v_col;
 in vec2 v_tc;
 in float v_wraw;
@@ -92,10 +112,10 @@ uniform uint u_toon[32];
 layout(location = 0) out vec4 o_col;
 layout(location = 1) out vec4 o_attr;               // r: the fog flag, g: the polygon ID, b: on a side
 
-uint rd8(uint a) { return texelFetch(u_tex, int(a & 0x7FFFFu)).r; }
+uint rd8(uint a) { return FETCH_TEX(a & 0x7FFFFu); }
 uint rd16(uint a) { return rd8(a) | rd8(a + 1u) << 8; }
 uint rd32(uint a) { return rd16(a) | rd16(a + 2u) << 16; }
-uint pal(uint i) { return texelFetch(u_pal, int(i % 0xC000u)).r; }
+uint pal(uint i) { return FETCH_PAL(i % 0xC000u); }
 uint c6(uint c5) { return c5 == 0u ? 0u : c5 * 2u + 1u; }
 uvec3 rgb6(uint c) { return uvec3(c6(c & 31u), c6(c >> 5 & 31u), c6(c >> 10 & 31u)); }
 
@@ -168,8 +188,9 @@ void main() {
     uint pa = attr >> 16 & 31u;
     if (pa == 0u) pa = 31u;                            // wireframe: drawn as lines, opaque
     // the DS interpolates at a pixel's top left corner, GL at its centre (y up here)
-    vec3 col = interpolateAtOffset(v_col, vec2(-0.5, 0.5));
-    vec2 tc = interpolateAtOffset(v_tc, vec2(-0.5, 0.5));
+    float fw = gl_FragCoord.w;
+    vec3 col = CORNER(v_col);
+    vec2 tc = CORNER(v_tc);
     uvec3 vc = uvec3(clamp(floor(col * 2.0), 0.0, 63.0));
     uvec3 rgb;
     uint a;
@@ -200,9 +221,9 @@ void main() {
     if (v_poly.w == 1u && a < 31u) discard;            // the opaque pixels of a translucent polygon of alpha 31 ...
     if (v_poly.w == 2u && a >= 31u) discard;           // ... and then its others
     o_col = vec4(vec3(rgb) / 63.0, float(a) / 31.0);
-    float side = min(min(min(v_side.x, v_side.y), min(v_side.z, v_side.w)), v_side4) < 1.0 ? 1.0 : 0.0;
+    float side = LINEAR(min(min(min(v_side.x, v_side.y), min(v_side.z, v_side.w)), v_side4)) < 1.0 ? 1.0 : 0.0;
     o_attr = vec4((attr & 0x8000u) != 0u ? 1.0 : 0.0, float(attr >> 24 & 63u) / 63.0, side, 1.0);
-    gl_FragDepth = u_wbuf != 0u ? clamp(v_wraw / 16777215.0, 0.0, 1.0) : v_z;
+    gl_FragDepth = u_wbuf != 0u ? clamp(v_wraw / 16777215.0, 0.0, 1.0) : LINEAR(v_z);
 }
 )";
 
@@ -337,6 +358,14 @@ bool render_init() {
     glEnableVertexArrayAttrib(vao, 6);
     glVertexArrayAttribFormat(vao, 6, 1, GL_FLOAT, GL_FALSE, offsetof(Vtx, side) + 16);
     for (int i = 0; i < 7; ++i) glVertexArrayAttribBinding(vao, i, 0);
+#ifdef __ANDROID__
+    glCreateTextures(GL_TEXTURE_2D, 1, &textex);
+    glTexStorage2D(GL_TEXTURE_2D, 1, GL_R8UI, 1024, 512);
+    glCreateTextures(GL_TEXTURE_2D, 1, &paltex);
+    glTexStorage2D(GL_TEXTURE_2D, 1, GL_R16UI, 256, 192);
+    for (GLuint t : {textex, paltex}) { glTextureParameteri(t, GL_TEXTURE_MIN_FILTER, GL_NEAREST); glTextureParameteri(t, GL_TEXTURE_MAG_FILTER, GL_NEAREST); }
+    return true;
+#else
     glCreateBuffers(1, &texbuf);
     glNamedBufferData(texbuf, 0x80000, nullptr, GL_STREAM_DRAW);
     glCreateBuffers(1, &palbuf);
@@ -346,6 +375,7 @@ bool render_init() {
     glCreateTextures(GL_TEXTURE_BUFFER, 1, &paltex);
     glTextureBuffer(paltex, GL_R16UI, palbuf);
     return true;
+#endif
 }
 
 void render_target(GlTarget& t, int scale) {
@@ -498,9 +528,18 @@ static void draw_polys(const Render3dJob& J, GlTarget& T) {
         while (vbo_cap < bytes) vbo_cap *= 2;
         glNamedBufferData(vbo, (GLsizeiptr)vbo_cap, nullptr, GL_STREAM_DRAW);
     }
+#ifdef __ANDROID__
+    glNamedBufferData(vbo, (GLsizeiptr)vbo_cap, nullptr, GL_STREAM_DRAW);      // (a fresh one: the GPU may still read the last)
+    glNamedBufferSubData(vbo, 0, (GLsizeiptr)bytes, vs.data());
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    glTextureSubImage2D(textex, 0, 0, 0, 1024, 512, GL_RED_INTEGER, GL_UNSIGNED_BYTE, J.tex.data());
+    glTextureSubImage2D(paltex, 0, 0, 0, 256, 192, GL_RED_INTEGER, GL_UNSIGNED_SHORT, J.texpal.data());
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+#else
     glNamedBufferSubData(vbo, 0, (GLsizeiptr)bytes, vs.data());
     glNamedBufferSubData(texbuf, 0, 0x80000, J.tex.data());
     glNamedBufferSubData(palbuf, 0, 0x18000, J.texpal.data());
+#endif
 
     glUseProgram(prog);
     glProgramUniform1ui(prog, loc_disp, J.disp3dcnt);
@@ -521,6 +560,9 @@ static void draw_polys(const Render3dJob& J, GlTarget& T) {
         glStencilOp(GL_KEEP, zfail, pass);
     };
     auto colours = [](GLboolean on) {
+#ifdef __ANDROID__
+        if (!g_es_indexed) { glColorMask(on, on, on, on); return; }
+#endif
         glColorMaski(0, on, on, on, on);
         glColorMaski(1, on, on, on, on);
     };
@@ -564,6 +606,33 @@ static void draw_polys(const Render3dJob& J, GlTarget& T) {
         last = r.kind;
         // (under a translucent pixel the opaque polygon's ID and side stay)
         const GLboolean own = r.kind == 0 || r.kind == 3 || r.kind == 7;
+#ifdef __ANDROID__
+        if (!g_es_indexed && !own) {
+            // one target at a time: first the fog flag, touching neither stencil nor depth, then the colour
+            static const GLenum to_attr[2] = {GL_NONE, GL_COLOR_ATTACHMENT1}, to_color[2] = {GL_COLOR_ATTACHMENT0, GL_NONE}, both[2] = {GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1};
+            const bool mix = J.disp3dcnt & 8;
+            glDrawBuffers(2, to_attr);
+            glColorMask(GL_TRUE, GL_FALSE, GL_FALSE, GL_FALSE);
+            glStencilMask(0);
+            glDepthMask(GL_FALSE);
+            if (mix) { glEnable(GL_BLEND); glBlendFuncSeparate(GL_ONE, GL_ONE, GL_ONE, GL_ONE); glBlendEquationSeparate(GL_MIN, GL_MIN); }
+            glDrawArrays(GL_TRIANGLES, r.first, r.n);
+            glDrawBuffers(2, to_color);
+            glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+            glStencilMask(0x7F);
+            glDepthMask(r.kind == 1 || r.kind == 5 ? GL_FALSE : GL_TRUE);
+            if (mix) { glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE); glBlendEquationSeparate(GL_FUNC_ADD, GL_MAX); }
+            glDrawArrays(GL_TRIANGLES, r.first, r.n);
+            glDisable(GL_BLEND);
+            glDrawBuffers(2, both);
+            continue;
+        }
+        if (!g_es_indexed) {
+            glDepthMask(GL_TRUE);
+            glDrawArrays(r.kind == 3 ? GL_LINES : GL_TRIANGLES, r.first, r.n);
+            continue;
+        }
+#endif
         glColorMaski(1, GL_TRUE, own, own, own);
         bool blend = (r.kind == 1 || r.kind == 2 || r.kind == 5 || r.kind == 6) && (J.disp3dcnt & 8);
         if (blend) {
@@ -581,9 +650,14 @@ static void draw_polys(const Render3dJob& J, GlTarget& T) {
         glDepthMask(r.kind == 1 || r.kind == 5 ? GL_FALSE : GL_TRUE);
         glDrawArrays(r.kind == 3 ? GL_LINES : GL_TRIANGLES, r.first, r.n);
     }
-    glDisablei(GL_BLEND, 0);
-    glDisablei(GL_BLEND, 1);
-    glColorMaski(1, GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+#ifdef __ANDROID__
+    if (g_es_indexed)
+#endif
+    {
+        glDisablei(GL_BLEND, 0);
+        glDisablei(GL_BLEND, 1);
+        glColorMaski(1, GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    }
     glStencilMask(0xFF);
     glDisable(GL_STENCIL_TEST);
     glDepthFunc(GL_LESS);

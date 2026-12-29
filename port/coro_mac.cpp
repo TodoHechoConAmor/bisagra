@@ -1,4 +1,4 @@
-// nds-nx — ndskit's coroutines (coro.h) for the Switch: newlib
+// nds-nx — ndskit's coroutines (coro.h) for the Switch, here for macOS and Android: newlib
 // has no ucontext, so the switch is a few lines of AArch64 assembly. It
 // saves what the AAPCS64 says a callee keeps (x19-x30, d8-d15) on the
 // running stack, stores the stack pointer and loads the other's.
@@ -22,11 +22,16 @@ extern "C" [[noreturn]] void nss_coro_entry(Coro* c) {
     std::exit(1);
 }
 
+#ifdef __APPLE__
+#define S(n) "_" n
+#else
+#define S(n) n
+#endif
 asm(R"(
     .text
     .p2align 2
-    .global _nss_coro_swap
-_nss_coro_swap:
+    .global )" S("nss_coro_swap") R"(
+)" S("nss_coro_swap") R"(:
     sub sp, sp, #176
     stp x19, x20, [sp, #0]
     stp x21, x22, [sp, #16]
@@ -41,7 +46,7 @@ _nss_coro_swap:
     mov x2, sp
     str x2, [x0]
     mov sp, x1
-_nss_coro_resume:
+)" S("nss_coro_resume") R"(:
     ldp x19, x20, [sp, #0]
     ldp x21, x22, [sp, #16]
     ldp x23, x24, [sp, #32]
@@ -56,18 +61,18 @@ _nss_coro_resume:
     ret
 
     // to a coroutine with nothing saved of this one (coro_jump: its stack may have no room)
-    .global _nss_coro_load
-_nss_coro_load:
+    .global )" S("nss_coro_load") R"(
+)" S("nss_coro_load") R"(:
     mov sp, x0
-    b _nss_coro_resume
+    b )" S("nss_coro_resume") R"(
 
-    .global _nss_coro_trampoline
-_nss_coro_trampoline:
+    .global )" S("nss_coro_trampoline") R"(
+)" S("nss_coro_trampoline") R"(:
     .cfi_startproc
     .cfi_undefined x30
     mov x29, #0
     mov x0, x19
-    bl _nss_coro_entry
+    bl )" S("nss_coro_entry") R"(
     brk #0
     .cfi_endproc
 )");

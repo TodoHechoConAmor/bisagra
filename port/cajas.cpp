@@ -3,6 +3,8 @@
 #include "cajas.h"
 #ifdef _WIN32
 #include "win/sha256.h"
+#elif defined(__ANDROID__)
+#include "android/sha256.h"
 #else
 #include <CommonCrypto/CommonDigest.h>
 #endif

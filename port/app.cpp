@@ -10,10 +10,15 @@
 #include <string>
 int ndsrun_main(int, char**);
 bool display_fast();
+void spi_set_pen(bool down, int x, int y);
 #ifdef _WIN32
 #include "win/instalado.h"
 std::string equipo_mal();                           // win/gl_win.cpp
 extern "C" const char nds_build_info[] = "Bisagra, Windows x64";
+#elif defined(__ANDROID__)
+#include "android/sistema.h"
+extern bool g_fondo;
+extern "C" const char nds_build_info[] = "Bisagra, Android arm64";
 #else
 extern "C" const char nds_build_info[] = "Bisagra, macOS arm64";
 #endif
@@ -24,13 +29,30 @@ bool guion_init();                             // guion.cpp: la recepcionista de
 bool guion_asked();
 bool azar_init();                              // azar.cpp: el modo aleatorio
 bool azar_frame();
+#ifdef __ANDROID__
+bool app_waiting() { return g_fondo || g_app.paused || ui_restarting() || ui_window_open(); }
+#else
 bool app_waiting() { return g_app.paused || ui_restarting() || ui_window_open() || (g_aj.pause_bg && !ui_active()); }
+#endif
+#ifdef __ANDROID__
+// La app pasa a segundo plano, y Android puede cerrarla ahí sin avisar: como al salir (abajo), se deja que el juego
+// termine de guardar si estaba en ello. Es un segundo; al volver sigue seis segundos más allá, sin que nadie toque nada.
+void app_guarda() {
+    if (!nds_vblanks()) return;
+    mmio_set_keys(0x3FF, 0x7F);
+    spi_set_pen(false, 0, 0);
+    bool wrote = false;
+    for (int i = 0; i < (wrote ? 2400 : 360) && nds_run_frame(); ++i) {
+        sound_samples().clear(); cart_autosave();
+        if (cart_busy()) wrote = true; else if (wrote) break;
+    }
+}
+#endif
 static void crashed() {
     cart_save();                                    // what the game had written goes to the disk first
     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Bisagra",
                              ("El juego se ha detenido por un error. La partida guardada se conserva.\nDetalles: " + g_dir + "/log.txt").c_str(), nullptr);
 }
-void spi_set_pen(bool down, int x, int y);
 // --drive ROM SAVE OUT: a test's run, by lines from the standard input:
 //   BUTTONS N (held N frames, then 8 free) | wait N | mash N | tap X Y | shot NAME | quit
 #ifdef NDS_CHECKED
@@ -101,6 +123,16 @@ int main(int argc, char** argv) {
     if (argc > 1 && std::string(argv[1]) == "--desinstala") { win_init(); return desinstala(argc, argv); }
     std::setvbuf(stdout, nullptr, _IONBF, 0);
 #endif
+#ifdef __ANDROID__
+    if (argc > 1) {                                 // pruebas (solo en las compilaciones de depuración): las órdenes, en entra.txt
+        g_dir = casa();
+        std::freopen((std::string(argv[4]) + "/entra.txt").c_str(), "r", stdin);
+        std::freopen((std::string(argv[4]) + "/sale.txt").c_str(), "w", stdout);
+        std::freopen((std::string(argv[4]) + "/log.txt").c_str(), "w", stderr);
+        std::setvbuf(stderr, nullptr, _IOLBF, 0); std::setvbuf(stdout, nullptr, _IOLBF, 0);
+        return traduccion_load(argv[5]) ? drive(argv) : 3;
+    }
+#endif
     if (argc > 1) {                                 // pruebas: con la traducción de BISAGRA_LIB
         const char* l = std::getenv("BISAGRA_LIB");
         if (!l || !traduccion_load(l)) { std::fprintf(stderr, "falta BISAGRA_LIB\n"); return 3; }
@@ -112,6 +144,11 @@ int main(int argc, char** argv) {
     if (!ui_unica()) return 0;
     SDL_SetHint(SDL_HINT_WINDOWS_ENABLE_MENU_MNEMONICS, "1");
     g_dir = casa();
+#elif defined(__ANDROID__)
+    g_dir = casa();
+    SDL_SetHint(SDL_HINT_ANDROID_BLOCK_ON_PAUSE, "0");      // (un intercambio sigue aunque se cambie de app para pasar el código)
+    SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1");
+    if (!SDL_Init(SDL_INIT_VIDEO)) return 1;
 #else
     g_dir = std::string(SDL_getenv("HOME")) + "/Library/Application Support/Bisagra";
 #endif
@@ -143,6 +180,9 @@ int main(int argc, char** argv) {
     gpu2d_threads(2);
     if (!azar_init()) nds_note("el modo aleatorio no se ha podido preparar");
     if (!guion_init()) nds_note("la recepcionista no se ha podido cambiar: el intercambio, solo desde el menú");
+#ifdef __ANDROID__
+    memoria_rom(cfg.rom);
+#endif
     act_start();
     ui_resume_trade();
     const bool fps = SDL_getenv("BISAGRA_FPS") != nullptr;

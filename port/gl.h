@@ -3,6 +3,8 @@
 #pragma once
 #ifdef _WIN32
 #include "win/gl_win.h"
+#elif defined(__ANDROID__)
+#include "android/gl_es.h"
 #else
 #define GL_SILENCE_DEPRECATION
 #include <OpenGL/gl3.h>
@@ -24,7 +26,9 @@ inline void glTextureStorage2D(GLuint t, GLsizei, GLenum f, GLsizei w, GLsizei h
 }
 inline void glTextureSubImage2D(GLuint t, GLint l, GLint x, GLint y, GLsizei w, GLsizei h, GLenum f, GLenum ty, const void* p) { tex_bind(t); glTexSubImage2D(GL_TEXTURE_2D, l, x, y, w, h, f, ty, p); }
 inline void glGetTextureImage(GLuint t, GLint l, GLenum f, GLenum ty, GLsizei, void* p) { tex_bind(t); glPixelStorei(GL_PACK_ALIGNMENT, 1); glGetTexImage(GL_TEXTURE_2D, l, f, ty, p); }
+#ifndef __ANDROID__
 inline void glTextureBuffer(GLuint t, GLenum f, GLuint b) { tex_bind(t); glTexBuffer(GL_TEXTURE_BUFFER, f, b); }
+#endif
 inline void glCreateBuffers(GLsizei n, GLuint* p) { glGenBuffers(n, p); }
 inline void glNamedBufferData(GLuint b, GLsizeiptr n, const void* p, GLenum u) { glBindBuffer(GL_ARRAY_BUFFER, b); glBufferData(GL_ARRAY_BUFFER, n, p, u); }
 inline void glNamedBufferSubData(GLuint b, GLintptr o, GLsizeiptr n, const void* p) { glBindBuffer(GL_ARRAY_BUFFER, b); glBufferSubData(GL_ARRAY_BUFFER, o, n, p); }

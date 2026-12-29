@@ -33,6 +33,12 @@
 
 
 void spi_set_pen(bool down, int x, int y);
+#ifdef __ANDROID__
+// android/ui.cpp: dónde van las pantallas (lo decide Java, con los mandos táctiles) y qué se está tocando
+bool tactil_vista(int ww, int wh, float r[2][4]);
+void tactil(uint32_t& keys, bool& fast, bool& pen, int& x, int& y);
+bool g_fondo;                                           // la app no está delante: no hay dónde dibujar
+#endif
 
 namespace {
 
@@ -144,6 +150,9 @@ const struct { int w, h; int r[2][4]; } kLay[NLAY] = {
 
 // The rectangles of the window the screens fill.
 void view_rects(int ww, int wh, float r[2][4]) {
+#ifdef __ANDROID__
+    if (tactil_vista(ww, wh, r)) return;
+#endif
     const auto& L = kLay[g_aj.layout];
     float s = std::min(ww / (float)L.w, wh / (float)L.h);
     if (g_aj.integer && s > 1) s = std::floor(s);
@@ -173,9 +182,19 @@ void read_input() {
         if (ay < -14000) keys |= 1u << 6;
         if (ay > 14000) keys |= 1u << 7;
     }
+#ifdef __ANDROID__
+    bool fast = false, touch = false;
+    int tx = 0, ty = 0;
+    tactil(keys, fast, touch, tx, ty);
+#endif
     // (a pad cannot press two opposite ways; a keyboard can, and the DS's games do not expect it)
     if ((keys & 0x30) == 0x30) keys &= ~0x30u;
     if ((keys & 0xC0) == 0xC0) keys &= ~0xC0u;
+#ifdef __ANDROID__
+    mmio_set_keys((uint16_t)(~keys & 0x3FF), (uint16_t)(0x7F & ~((keys >> 10) & 3) & ~(touch ? 0x40 : 0)));
+    spi_set_pen(touch, tx, ty);
+    return;
+#endif
     float mx, my;
     const bool held = SDL_GetMouseFocus() == win && (SDL_GetMouseState(&mx, &my) & SDL_BUTTON_LMASK);
     static bool pen;                            // down since a click on the lower screen: then held to its borders
@@ -245,6 +264,10 @@ void command(int a) {
 GLuint gl_program(const char* vs, const char* fs) {
     auto compile = [](GLenum type, const char* src) -> GLuint {
         GLuint sh = glCreateShader(type);
+#ifdef __ANDROID__
+        const std::string es = es_shader(src);
+        src = es.c_str();
+#endif
         glShaderSource(sh, 1, &src, nullptr);
         glCompileShader(sh);
         GLint ok = 0;
@@ -280,31 +303,12 @@ GLuint gl_program(const char* vs, const char* fs) {
     return p;
 }
 
-bool display_open(bool vis) {
-    visible = vis;
-    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)) { nds_note("display: SDL: %s", SDL_GetError()); return false; }
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4);
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 1);
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
-    SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
-    SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");     // (the settings window hears the pad too)
-    std::string title = "Bisagra";
-    win = SDL_CreateWindow(title.c_str(), 384, 576,
-                           SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | (vis ? 0 : SDL_WINDOW_HIDDEN));
-    if (!win) { nds_note("display: no window: %s", SDL_GetError()); return false; }
-    if (vis) {
-        const SDL_Rect u = usable();
-        if (g_aj.win_w >= 200 && g_aj.win_h >= 150 && g_aj.win_w <= u.w && g_aj.win_h <= u.h) {
-            SDL_SetWindowSize(win, g_aj.win_w, g_aj.win_h);
-            SDL_SetWindowPosition(win, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
-        } else fit(100);
-        SDL_SetWindowMinimumSize(win, 256, 192);
-        ui_init(win);
-    }
-    ctx = SDL_GL_CreateContext(win);
-    if (!ctx) { nds_note("display: no OpenGL 4.1 context: %s", SDL_GetError()); return false; }
-#ifdef _WIN32
-    if (!gl_carga()) return false;
+// What is made in the OpenGL context (on Android it can be lost, and is then made again).
+static bool graphics() {
+#ifdef __ANDROID__
+    es_load();
+    g_tex_target.clear();
+    t_win = t_one = GlTarget();
 #endif
     if (!render_init()) return false;
     comp_prog = gl_program(kCompVS, kCompFS);
@@ -321,6 +325,51 @@ bool display_open(bool vis) {
     glTextureParameteri(words_tex, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     glCreateVertexArrays(1, &empty_vao);
     render_target(t_one, 1);
+    return true;
+}
+
+bool display_open(bool vis) {
+    visible = vis;
+    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)) { nds_note("display: SDL: %s", SDL_GetError()); return false; }
+#ifdef __ANDROID__
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
+    SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 0);
+#else
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 1);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+#endif
+    SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+    SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");     // (the settings window hears the pad too)
+    std::string title = "Bisagra";
+#ifdef __ANDROID__
+    win = SDL_CreateWindow(title.c_str(), 384, 576, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_FULLSCREEN);
+#else
+    win = SDL_CreateWindow(title.c_str(), 384, 576,
+                           SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | (vis ? 0 : SDL_WINDOW_HIDDEN));
+#endif
+    if (!win) { nds_note("display: no window: %s", SDL_GetError()); return false; }
+#ifdef __ANDROID__
+    if (vis) ui_init(win);
+    else
+#endif
+    if (vis) {
+        const SDL_Rect u = usable();
+        if (g_aj.win_w >= 200 && g_aj.win_h >= 150 && g_aj.win_w <= u.w && g_aj.win_h <= u.h) {
+            SDL_SetWindowSize(win, g_aj.win_w, g_aj.win_h);
+            SDL_SetWindowPosition(win, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
+        } else fit(100);
+        SDL_SetWindowMinimumSize(win, 256, 192);
+        ui_init(win);
+    }
+    ctx = SDL_GL_CreateContext(win);
+    if (!ctx) { nds_note("display: no OpenGL 4.1 context: %s", SDL_GetError()); return false; }
+#ifdef _WIN32
+    if (!gl_carga()) return false;
+#endif
+    if (!graphics()) return false;
     if (vis) {
         float hz = 0;
         if (const SDL_DisplayMode* dm = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(win))) hz = dm->refresh_rate;
@@ -329,14 +378,28 @@ bool display_open(bool vis) {
         refresh_ns = hz > 0 ? 1e9 / hz : kFrameNs;
         nds_note("display: %s, %.2f Hz, %s", (const char*)glGetString(GL_RENDERER), hz,
                  vsync ? "with the vertical sync" : "paced by the clock");
+#ifdef __ANDROID__
+        nds_note("display: %s, %s", (const char*)glGetString(GL_VERSION), g_es_indexed ? "indexed blending" : "blending in two passes");
+#endif
         next_ns = SDL_GetTicksNS();
+#ifndef __ANDROID__
         if (g_aj.full) display_toggle_full();
+#endif
     }
     return true;
 }
-
+#ifdef __ANDROID__
+static bool touch_fast() { uint32_t k = 0; bool f = false, p; int x, y; tactil(k, f, p, x, y); return f; }
+bool display_fast() { return visible && !app_waiting() && (g_app.fastlock || touch_fast() || act_on(ACT_FAST)); }
+#else
 bool display_fast() { return visible && !app_waiting() && (g_app.fastlock || act_on(ACT_FAST)); }
+#endif
 
+#ifdef __ANDROID__
+void display_toggle_full() {}
+void display_layout_changed() {}
+void display_zoom(int) {}
+#else
 void display_toggle_full() {
     ui_fullscreen(!(SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN));
     SDL_SetWindowFullscreen(win, !(SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN));
@@ -349,9 +412,16 @@ void display_layout_changed() {
     if (SDL_GetWindowFlags(win) & (SDL_WINDOW_FULLSCREEN | SDL_WINDOW_MAXIMIZED)) return;
     fit(100);
 }
+#endif
 
 void display_hide() { if (win) SDL_HideWindow(win); }
 
+static GLuint last_pic;
+#ifdef __ANDROID__
+void ui_fondo(bool on);
+void ui_captura(const std::string& p);
+void tareas();
+#endif
 // The host's events; false: the app is to close.
 static bool events() {
     SDL_Event ev;
@@ -359,9 +429,20 @@ static bool events() {
     while (SDL_PollEvent(&ev)) {
         switch (ev.type) {
         case SDL_EVENT_QUIT:
+#ifndef __ANDROID__
             g_aj.full = (SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN) != 0;
+#endif
             ajustes_save();
             return false;
+#ifdef __ANDROID__
+        case SDL_EVENT_DID_ENTER_BACKGROUND: g_fondo = true; ui_fondo(true); break;
+        case SDL_EVENT_DID_ENTER_FOREGROUND: g_fondo = false; ui_fondo(false); next_ns = SDL_GetTicksNS(); break;
+        case SDL_EVENT_RENDER_DEVICE_RESET:
+            nds_note("display: the OpenGL context was lost: made again");
+            last_pic = 0;
+            if (!graphics()) return false;
+            break;
+#endif
         case SDL_EVENT_WINDOW_RESIZED:
             if (!(SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN)) { g_aj.win_w = ev.window.data1; g_aj.win_h = ev.window.data2; }
             break;
@@ -404,13 +485,18 @@ static bool events() {
             break;
         }
     }
+#ifdef __ANDROID__
+    tareas();
+#endif
     title();
     return true;
 }
 
 // The picture on the window, as it is now.
-static GLuint last_pic;
 static void present() {
+#ifdef __ANDROID__
+    if (g_fondo) return;
+#endif
     int ww, wh;
     SDL_GetWindowSizeInPixels(win, &ww, &wh);
     float r[2][4];
@@ -436,6 +522,9 @@ static void present() {
         glReadPixels(x0, wh - y1, w, h, GL_RGB, GL_UNSIGNED_BYTE, rgb.data());
         for (int y = 0; y < h; ++y) std::memcpy(&flip[(size_t)y * w * 3], &rgb[(size_t)(h - 1 - y) * w * 3], (size_t)w * 3);
         write_png(capture, w, h, flip.data());
+#ifdef __ANDROID__
+        ui_captura(capture);
+#endif
         capture.clear();
     }
     SDL_GL_SwapWindow(win);
@@ -446,6 +535,9 @@ bool display_idle() {
     if (!events()) return false;
     if (g_app.shot) { g_app.shot = false; capture = shot_path(); }
     present();
+#ifdef __ANDROID__
+    if (g_fondo) SDL_Delay(100);
+#endif
     SDL_Delay(12);
     next_ns = SDL_GetTicksNS();
     return true;
