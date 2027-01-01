@@ -684,7 +684,7 @@ void ver_trato(NSDictionary* o) { [raiz()->paneles->cambio pinta:o]; }
 void ver_caja(NSDictionary* o) { [raiz()->paneles->cambio caja:o]; }
 
 #if TARGET_OS_SIMULATOR
-// BISAGRA_TOCA=archivo: por líneas, «espera N» (segundos), «pulsa BOTON N» (centésimas), «lapiz X Y», «toca TEXTO» (lo que
+// BISAGRA_TOCA=archivo: por líneas, «espera N» (segundos), «pulsa BOTON N» (centésimas), «lapiz X Y», «abre PANEL», «orden QUE DATO», «toca TEXTO» (lo que
 // tenga ese nombre, también en los avisos), «escribe TEXTO». Solo en el simulador.
 static UIView* busca(UIView* v, NSString* t) {
     if (v.hidden || v.alpha < 0.01) return nil;
@@ -719,6 +719,7 @@ void pruebas() {
         if ([p[0] isEqualToString:@"espera"]) s = p[1].doubleValue;
         else if ([p[0] isEqualToString:@"toca"]) { toca(resto); s = 0.8; }
         else if ([p[0] isEqualToString:@"abre"]) ver_panel(resto);
+        else if ([p[0] isEqualToString:@"orden"]) manda(p[1], p.count > 2 ? p[2] : @"");
         else if ([p[0] isEqualToString:@"escribe"]) { ((UITextField*)busca(raiz().view, @"Código")).text = resto; }
         else if ([p[0] isEqualToString:@"pulsa"] || [p[0] isEqualToString:@"lapiz"]) {
             uint32_t k = 0;

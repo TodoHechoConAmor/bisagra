@@ -185,7 +185,13 @@ void ui_restart() {
     _exit(0);
 }
 
+#ifndef __ANDROID__
+std::string en_la_app(const char* nombre);
+#endif
 std::string juego_find() {
+#ifndef __ANDROID__
+    if (const std::string in = en_la_app("juego.nds"); !in.empty()) return in;      // la copia personal de empaquetar-ipad.sh
+#endif
     const std::string mine = g_dir + "/juego.nds";
     std::error_code e;
     if (fs::file_size(mine, e) == 536870912 && !e) return mine;
