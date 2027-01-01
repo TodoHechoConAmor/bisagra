@@ -1,5 +1,5 @@
-// Lo que comparten las partes de Windows y de Android: tareas del hilo principal, archivos, red, cifrado y JSON. Lo que
-// depende del sistema está en win/win.cpp y android/sistema.cpp; lo demás, en util.cpp.
+// Lo que comparten las partes de Windows, de Android y del iPad: tareas del hilo principal, archivos, red, cifrado y JSON. Lo que
+// depende del sistema está en win/win.cpp, android/sistema.cpp e ios/sistema.mm; lo demás, en util.cpp.
 #pragma once
 #include <atomic>
 #include <cstdint>

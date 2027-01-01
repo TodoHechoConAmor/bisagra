@@ -9,7 +9,7 @@
 #include <fstream>
 #include <iterator>
 namespace fs = std::filesystem;
-#ifdef __ANDROID__
+#ifdef MOVIL
 enum { LAY_INICIAL = 2 };                       // (de pie no cuenta; con el móvil tumbado, la superior grande)
 #else
 enum { LAY_INICIAL = LAY_VERT };

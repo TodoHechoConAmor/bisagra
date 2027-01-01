@@ -16,10 +16,16 @@ void spi_set_pen(bool down, int x, int y);
 std::string equipo_mal();                           // win/gl_win.cpp
 extern "C" const char nds_build_info[] = "Bisagra, Windows x64";
 #elif defined(__ANDROID__)
-#include "android/sistema.h"
+#include "movil/sistema.h"
 extern bool g_fondo;
 void display_vigila();
 extern "C" const char nds_build_info[] = "Bisagra, Android arm64";
+#elif defined(MOVIL)
+#include "movil/sistema.h"
+bool traduccion_lista();                             // ios/programa.cpp
+extern bool g_fondo;
+void display_vigila();
+extern "C" const char nds_build_info[] = "Bisagra, iPad";
 #else
 extern "C" const char nds_build_info[] = "Bisagra, macOS arm64";
 #endif
@@ -30,13 +36,13 @@ bool guion_init();                             // guion.cpp: la recepcionista de
 bool guion_asked();
 bool azar_init();                              // azar.cpp: el modo aleatorio
 bool azar_frame();
-#ifdef __ANDROID__
+#ifdef MOVIL
 bool app_waiting() { return g_fondo || g_app.paused || ui_restarting() || ui_window_open(); }
 #else
 bool app_waiting() { return g_app.paused || ui_restarting() || ui_window_open() || (g_aj.pause_bg && !ui_active()); }
 #endif
-#ifdef __ANDROID__
-// La app pasa a segundo plano, y Android puede cerrarla ahí sin avisar: como al salir (abajo), se deja que el juego
+#ifdef MOVIL
+// La app pasa a segundo plano, y el sistema puede cerrarla ahí sin avisar: como al salir (abajo), se deja que el juego
 // termine de guardar si estaba en ello. Es un segundo; al volver sigue seis segundos más allá, sin que nadie toque nada.
 void app_guarda() {
     if (!nds_vblanks()) return;
@@ -134,6 +140,14 @@ int main(int argc, char** argv) {
         return traduccion_load(argv[5]) ? drive(argv) : 3;
     }
 #endif
+#if defined(MOVIL) && defined(__APPLE__)
+    if (argc > 1) {                                 // pruebas: las órdenes, en SALIDA/entra.txt
+        g_dir = casa();
+        for (auto [f, n] : {std::pair{stdin, "/entra.txt"}, std::pair{stdout, "/sale.txt"}, std::pair{stderr, "/log.txt"}}) std::freopen((std::string(argv[4]) + n).c_str(), f == stdin ? "r" : "w", f);
+        std::setvbuf(stderr, nullptr, _IOLBF, 0); std::setvbuf(stdout, nullptr, _IOLBF, 0);
+        return traduccion_lista() ? drive(argv) : 3;
+    }
+#endif
     if (argc > 1) {                                 // pruebas: con la traducción de BISAGRA_LIB
         const char* l = std::getenv("BISAGRA_LIB");
         if (!l || !traduccion_load(l)) { std::fprintf(stderr, "falta BISAGRA_LIB\n"); return 3; }
@@ -149,6 +163,10 @@ int main(int argc, char** argv) {
     g_dir = casa();
     SDL_SetHint(SDL_HINT_ANDROID_BLOCK_ON_PAUSE, "0");      // (un intercambio sigue aunque se cambie de app para pasar el código)
     SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1");
+    if (!SDL_Init(SDL_INIT_VIDEO)) return 1;
+    display_vigila();
+#elif defined(MOVIL)
+    g_dir = casa();
     if (!SDL_Init(SDL_INIT_VIDEO)) return 1;
     display_vigila();
 #else
@@ -177,7 +195,7 @@ int main(int argc, char** argv) {
     cfg.rom = juego_find();
     if (cfg.rom.empty() || !preparar(cfg.rom)) return 0;
     if (!nds_boot(cfg) || !display_open(true)) {
-#ifdef __ANDROID__
+#ifdef MOVIL
         if (SDL_HasEvent(SDL_EVENT_QUIT)) return 0;     // (la han cerrado antes de volver a ella)
 #endif
         crashed(); return 1;
@@ -187,7 +205,7 @@ int main(int argc, char** argv) {
     gpu2d_threads(2);
     if (!azar_init()) nds_note("el modo aleatorio no se ha podido preparar");
     if (!guion_init()) nds_note("la recepcionista no se ha podido cambiar: el intercambio, solo desde el menú");
-#ifdef __ANDROID__
+#ifdef MOVIL
     memoria_rom(cfg.rom);
 #endif
     act_start();

@@ -1,7 +1,13 @@
-// Lo que gl.h necesita de OpenGL y OpenGL ES 3.0 (lo que tiene cualquier Android) no trae, hecho con lo que sí trae.
+// Lo que gl.h necesita de OpenGL y OpenGL ES 3.0 (lo que tiene cualquier Android, y el iPad) no trae, hecho con lo que sí trae.
 #pragma once
+#ifdef __ANDROID__
 #include <EGL/egl.h>
 #include <GLES3/gl3.h>
+#else
+#define GLES_SILENCE_DEPRECATION
+#include <OpenGLES/ES3/gl.h>
+#include <OpenGLES/ES3/glext.h>
+#endif
 #include <cstdint>
 #include <cstring>
 #include <string>

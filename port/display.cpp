@@ -33,13 +33,22 @@
 
 
 void spi_set_pen(bool down, int x, int y);
-#ifdef __ANDROID__
-// android/ui.cpp: dónde van las pantallas (lo decide Java, con los mandos táctiles) y qué se está tocando
+#ifdef MOVIL
+// movil/ui.cpp: dónde van las pantallas (lo decide la interfaz, con los mandos táctiles) y qué se está tocando
 bool tactil_vista(int ww, int wh, float r[2][4]);
 void tactil(uint32_t& keys, bool& fast, bool& pen, int& x, int& y);
-static bool fuera;                                      // lo que dice Android, en cuanto SDL lo sabe
+static bool fuera;                                      // lo que dice el sistema, en cuanto SDL lo sabe
+#ifdef __APPLE__
+void rato(bool on);                                     // ios/sistema.mm
+#endif
 static bool SDLCALL vigila(void*, SDL_Event* e) {       // (estos avisos no pasan por la cola)
-    if (e->type == SDL_EVENT_DID_ENTER_BACKGROUND) fuera = true;
+    if (e->type == SDL_EVENT_DID_ENTER_BACKGROUND) {
+        fuera = true;
+#ifdef __APPLE__
+        rato(true);                                     // (sin esto, iOS lo para todo en cuanto se vuelve de aquí)
+        if (SDL_GL_GetCurrentContext()) glFinish();     // y desde aquí no deja dibujar: cierra la app que lo haga
+#endif
+    }
     if (e->type == SDL_EVENT_DID_ENTER_FOREGROUND) fuera = false;
     return true;
 }
@@ -157,7 +166,7 @@ const struct { int w, h; int r[2][4]; } kLay[NLAY] = {
 
 // The rectangles of the window the screens fill.
 void view_rects(int ww, int wh, float r[2][4]) {
-#ifdef __ANDROID__
+#ifdef MOVIL
     if (tactil_vista(ww, wh, r)) return;
 #endif
     const auto& L = kLay[g_aj.layout];
@@ -189,7 +198,7 @@ void read_input() {
         if (ay < -14000) keys |= 1u << 6;
         if (ay > 14000) keys |= 1u << 7;
     }
-#ifdef __ANDROID__
+#ifdef MOVIL
     bool fast = false, touch = false;
     int tx = 0, ty = 0;
     tactil(keys, fast, touch, tx, ty);
@@ -197,7 +206,7 @@ void read_input() {
     // (a pad cannot press two opposite ways; a keyboard can, and the DS's games do not expect it)
     if ((keys & 0x30) == 0x30) keys &= ~0x30u;
     if ((keys & 0xC0) == 0xC0) keys &= ~0xC0u;
-#ifdef __ANDROID__
+#ifdef MOVIL
     mmio_set_keys((uint16_t)(~keys & 0x3FF), (uint16_t)(0x7F & ~((keys >> 10) & 3) & ~(touch ? 0x40 : 0)));
     spi_set_pen(touch, tx, ty);
     return;
@@ -271,7 +280,7 @@ void command(int a) {
 GLuint gl_program(const char* vs, const char* fs) {
     auto compile = [](GLenum type, const char* src) -> GLuint {
         GLuint sh = glCreateShader(type);
-#ifdef __ANDROID__
+#ifdef MOVIL
         const std::string es = es_shader(src);
         src = es.c_str();
 #endif
@@ -312,7 +321,7 @@ GLuint gl_program(const char* vs, const char* fs) {
 
 // What is made in the OpenGL context (on Android it can be lost, and is then made again).
 static bool graphics() {
-#ifdef __ANDROID__
+#ifdef MOVIL
     g_es_prog = 0;
     g_tex_target.clear();
     t_win = t_one = GlTarget();
@@ -338,7 +347,7 @@ static bool graphics() {
 bool display_open(bool vis) {
     visible = vis;
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)) { nds_note("display: SDL: %s", SDL_GetError()); return false; }
-#ifdef __ANDROID__
+#ifdef MOVIL
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
@@ -351,15 +360,17 @@ bool display_open(bool vis) {
     SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");     // (the settings window hears the pad too)
     std::string title = "Bisagra";
-#ifdef __ANDROID__
+#ifdef MOVIL
     while (fuera && !SDL_HasEvent(SDL_EVENT_QUIT)) { SDL_PumpEvents(); SDL_Delay(50); }     // (SDL, si espera ella, no se entera de que la app ha vuelto)
-    win = SDL_CreateWindow(title.c_str(), 384, 576, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_FULLSCREEN);
+    uint64_t fl = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_FULLSCREEN;
+    if (SDL_getenv("BISAGRA_BASTO")) fl &= ~SDL_WINDOW_HIGH_PIXEL_DENSITY;      // (pruebas: el simulador de iPad dibuja sin gráfica)
+    win = SDL_CreateWindow(title.c_str(), 384, 576, fl);
 #else
     win = SDL_CreateWindow(title.c_str(), 384, 576,
                            SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | (vis ? 0 : SDL_WINDOW_HIDDEN));
 #endif
     if (!win) { nds_note("display: no window: %s", SDL_GetError()); return false; }
-#ifdef __ANDROID__
+#ifdef MOVIL
     if (vis) ui_init(win);
     else
 #endif
@@ -386,24 +397,24 @@ bool display_open(bool vis) {
         refresh_ns = hz > 0 ? 1e9 / hz : kFrameNs;
         nds_note("display: %s, %.2f Hz, %s", (const char*)glGetString(GL_RENDERER), hz,
                  vsync ? "with the vertical sync" : "paced by the clock");
-#ifdef __ANDROID__
+#ifdef MOVIL
         nds_note("display: %s", (const char*)glGetString(GL_VERSION));
 #endif
         next_ns = SDL_GetTicksNS();
-#ifndef __ANDROID__
+#ifndef MOVIL
         if (g_aj.full) display_toggle_full();
 #endif
     }
     return true;
 }
-#ifdef __ANDROID__
+#ifdef MOVIL
 static bool touch_fast() { uint32_t k = 0; bool f = false, p; int x, y; tactil(k, f, p, x, y); return f; }
 bool display_fast() { return visible && !app_waiting() && (g_app.fastlock || touch_fast() || act_on(ACT_FAST)); }
 #else
 bool display_fast() { return visible && !app_waiting() && (g_app.fastlock || act_on(ACT_FAST)); }
 #endif
 
-#ifdef __ANDROID__
+#ifdef MOVIL
 void display_toggle_full() {}
 void display_layout_changed() {}
 void display_zoom(int) {}
@@ -425,7 +436,7 @@ void display_layout_changed() {
 void display_hide() { if (win) SDL_HideWindow(win); }
 
 static GLuint last_pic;
-#ifdef __ANDROID__
+#ifdef MOVIL
 void ui_fondo(bool on);
 void ui_captura(const std::string& p);
 void tareas();
@@ -450,6 +461,18 @@ static bool cambia_fondo() {
     next_ns = SDL_GetTicksNS();
     return true;
 }
+#elif defined(MOVIL)
+// El iPad no quita el contexto ni la ventana: basta con no dibujar.
+static bool cambia_fondo() {
+    if (g_fondo == fuera) {
+        if (g_fondo && !ui_trade_open()) rato(false);       // (lo que quedaba por hacer ya está; un intercambio sigue mientras dejen)
+        return true;
+    }
+    g_fondo = fuera;
+    ui_fondo(g_fondo);
+    if (!g_fondo) { rato(false); next_ns = SDL_GetTicksNS(); }
+    return true;
+}
 #endif
 // The host's events; false: the app is to close.
 static bool events() {
@@ -458,12 +481,12 @@ static bool events() {
     while (SDL_PollEvent(&ev)) {
         switch (ev.type) {
         case SDL_EVENT_QUIT:
-#ifndef __ANDROID__
+#ifndef MOVIL
             g_aj.full = (SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN) != 0;
 #endif
             ajustes_save();
             return false;
-#ifdef __ANDROID__
+#ifdef MOVIL
         case SDL_EVENT_RENDER_DEVICE_RESET:
             nds_note("display: the OpenGL context was lost: made again");
             last_pic = 0;
@@ -475,6 +498,7 @@ static bool events() {
             break;
         case SDL_EVENT_GAMEPAD_ADDED:
             if (!pad) pad = SDL_OpenGamepad(ev.gdevice.which);
+            nds_note("display: gamepad «%s»", SDL_GetGamepadNameForID(ev.gdevice.which));
             ui_refresh();
             break;
         case SDL_EVENT_GAMEPAD_REMOVED:
@@ -512,7 +536,7 @@ static bool events() {
             break;
         }
     }
-#ifdef __ANDROID__
+#ifdef MOVIL
     tareas();
     if (!cambia_fondo()) return false;
 #endif
@@ -520,16 +544,24 @@ static bool events() {
     return true;
 }
 
+// The window's framebuffer: on iOS it is not 0.
+static GLuint marco() {
+#if defined(MOVIL) && defined(__APPLE__)
+    return (GLuint)SDL_GetNumberProperty(SDL_GetWindowProperties(win), SDL_PROP_WINDOW_UIKIT_OPENGL_FRAMEBUFFER_NUMBER, 0);
+#else
+    return 0;
+#endif
+}
 // The picture on the window, as it is now.
 static void present() {
-#ifdef __ANDROID__
+#ifdef MOVIL
     if (g_fondo) return;
 #endif
     int ww, wh;
     SDL_GetWindowSizeInPixels(win, &ww, &wh);
     float r[2][4];
     view_rects(ww, wh, r);
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glBindFramebuffer(GL_FRAMEBUFFER, marco());
     glViewport(0, 0, ww, wh);
     glUseProgram(comp_prog);
     glUniform4fv(loc_view, 2, &r[0][0]);
@@ -547,10 +579,16 @@ static void present() {
         const int w = x1 - x0, h = y1 - y0;
         std::vector<uint8_t> rgb((size_t)w * h * 3), flip(rgb.size());
         glPixelStorei(GL_PACK_ALIGNMENT, 1);
+#if defined(MOVIL) && defined(__APPLE__)
+        std::vector<uint8_t> rgba((size_t)w * h * 4);       // (ES only promises this format)
+        glReadPixels(x0, wh - y1, w, h, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
+        for (size_t i = 0; i < (size_t)w * h; ++i) std::memcpy(&rgb[i * 3], &rgba[i * 4], 3);
+#else
         glReadPixels(x0, wh - y1, w, h, GL_RGB, GL_UNSIGNED_BYTE, rgb.data());
+#endif
         for (int y = 0; y < h; ++y) std::memcpy(&flip[(size_t)y * w * 3], &rgb[(size_t)(h - 1 - y) * w * 3], (size_t)w * 3);
         write_png(capture, w, h, flip.data());
-#ifdef __ANDROID__
+#ifdef MOVIL
         ui_captura(capture);
 #endif
         capture.clear();
@@ -563,7 +601,7 @@ bool display_idle() {
     if (!events()) return false;
     if (g_app.shot) { g_app.shot = false; capture = shot_path(); }
     present();
-#ifdef __ANDROID__
+#ifdef MOVIL
     if (g_fondo) SDL_Delay(100);
 #endif
     SDL_Delay(12);
@@ -573,7 +611,7 @@ bool display_idle() {
 
 bool display_frame() {
     if (!events()) return false;
-#ifdef __ANDROID__
+#ifdef MOVIL
     if (g_fondo) return true;
 #endif
     if (g_cfg.input.empty()) read_input();     // a script drives the input instead
@@ -631,6 +669,9 @@ void display_read3d_soon() {}
 
 bool display_read3d(uint32_t* out) {
     if (!win) return false;
+#if defined(MOVIL) && defined(__APPLE__)
+    if (g_fondo) return false;                  // (the few frames that end a save, out of sight)
+#endif
     GLuint pic = render_draw(gx_job(), t_one);
     std::vector<uint8_t> px3d(256 * 192 * 4);
     glGetTextureImage(pic, 0, GL_RGBA, GL_UNSIGNED_BYTE, (GLsizei)px3d.size(), px3d.data());

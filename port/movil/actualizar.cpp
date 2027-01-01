@@ -1,7 +1,14 @@
-// Las actualizaciones en Android, como actualizar.mm: android.json, su firma (android.json.sig) y el .apk, junto al enlace.
+// Las actualizaciones en Android, como actualizar.mm (y en el iPad, que solo avisa: ahí la app la instala un ordenador): android.json, su firma (android.json.sig) y el .apk, junto al enlace.
 // Solo vale lo firmado con la clave de quien hace la app; además, Android exige que el .apk lleve la misma firma que el
 // instalado. Lo instala el sistema, que pregunta antes, y si algo falla deja la versión que había.
 #include "sistema.h"
+#ifdef __ANDROID__
+#define CUAL "android"
+#define NOMBRE "Android"
+#else
+#define CUAL "ipad"
+#define NOMBRE "iPad"
+#endif
 #include "../actualizar.h"
 #include "../ajustes.h"
 #include "nds.h"
@@ -41,7 +48,7 @@ static std::string at(const std::string& name) {            // junto al enlace (
     std::string u = clean(act_link()), q;
     if (u.empty()) return "";
     if (const size_t i = u.find_first_of("?#"); i != std::string::npos) { q = u[i] == '?' ? u.substr(i) : ""; u.resize(i); }
-    for (const char* f : {"version.json", "windows.json", "android.json"}) if (u.size() > strlen(f) && u.compare(u.size() - strlen(f), strlen(f), f) == 0) u.resize(u.size() - strlen(f));
+    for (const char* f : {"version.json", "windows.json", "android.json", "ipad.json"}) if (u.size() > strlen(f) && u.compare(u.size() - strlen(f), strlen(f), f) == 0) u.resize(u.size() - strlen(f));
     if (u.back() != '/') u += '/';
     return u + name + q;
 }
@@ -65,13 +72,13 @@ static void get(const std::string& u, std::function<void(const std::string& d, c
     Peticion p;
     p.url = u;
     http(p, [done](Respuesta r) {
-        done(r.cuerpo, r.estado <= 0 ? "No hay conexión con el sitio de las actualizaciones." : r.estado == 404 ? "Todavía no hay ninguna versión para Android en ese enlace."
+        done(r.cuerpo, r.estado <= 0 ? "No hay conexión con el sitio de las actualizaciones." : r.estado == 404 ? "Todavía no hay ninguna versión para " NOMBRE " en ese enlace."
              : !r.ok() ? "El enlace de actualizaciones no responde bien (" + std::to_string(r.estado) + ")." : "");
     });
 }
 static void act_check(bool asked) {
     if (g_st == ActMirando || g_st == ActBajando || g_st == ActPoniendo) return;
-    const std::string a = at("android.json"), b = at("android.json.sig");
+    const std::string a = at(CUAL ".json"), b = at(CUAL ".json.sig");
     if (a.empty()) { set(ActSinEnlace, "Pega el enlace de actualizaciones que te hayan pasado."); return; }
     set(ActMirando, "Buscando…");
     get(a, [=](const std::string& d, const std::string& why) {
@@ -86,13 +93,16 @@ static void act_check(bool asked) {
             const std::string v = j["version"].texto(20), z = j["archivo"].texto(200), h = j["sha256"].texto(64);
             if (!parse(v, x) || h.size() != 64 || z.empty() || z.find('/') != std::string::npos || j["bytes"].num() <= 0) { set(ActError, "La información de la actualización no se entiende."); return; }
             if (compare(v, info("version")) <= 0) { set(ActAlDia, "Tienes la última versión (" + info("version") + ")."); return; }
+#ifdef __ANDROID__
             if (j["android"].num() > std::atoi(java_dato("nivel").c_str())) { set(ActAlDia, "La versión " + v + " necesita un Android más nuevo que el de este móvil."); return; }
+#endif
             g_new = v; g_apk = z; g_sum = h; g_bytes = j["bytes"].num(); g_notes = j["novedades"].texto(20000);
             g_ask = !asked;
             set(ActHay, "Hay una versión nueva: " + v + " (" + std::to_string(std::max(1ll, (g_bytes + 500000) / 1000000)) + " MB).");
         });
     });
 }
+#ifdef __ANDROID__
 static void instala(const std::string& apk) {               // todo comprobado: que la ponga Android
     if (ui_trade_open()) { set(ActHay, "Termina o cierra antes el intercambio, y vuelve a pulsar Actualizar."); return; }
     if (cart_busy()) { set(ActHay, "El juego está guardando. Espera un momento y vuelve a pulsar Actualizar."); return; }
@@ -128,6 +138,9 @@ static void act_install() {
     });
     reloj = cada(300, [=] { if (g_st == ActBajando && t->recibido > 0) set(ActBajando, "Descargando la versión " + v + ": " + std::to_string(std::min(100ll, t->recibido * 100 / std::max(1ll, g_bytes))) + " %"); });
 }
+#else
+static void act_install() { if (g_st == ActHay && !g_apk.empty()) java("abre_url", at(g_apk)); }
+#endif
 bool ordenes_actualizar(const std::string& q, const std::string& d) {
     if (q == "act_busca") act_check(true);
     else if (q == "act_instala") act_install();

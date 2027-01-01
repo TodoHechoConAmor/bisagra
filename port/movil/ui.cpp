@@ -1,5 +1,5 @@
-// La interfaz en Android, vista desde el juego: menús, ajustes y mandos táctiles están en Java (java/app/bisagra) y mandan
-// órdenes; aquí se cumplen, en el hilo principal, y se les cuenta cómo está todo con estado().
+// La interfaz en Android y en el iPad, vista desde el juego: menús, ajustes y mandos táctiles están en Java
+// (android/java/app/bisagra) o en UIKit (ios/) y mandan órdenes; aquí se cumplen, en el hilo principal, y se les cuenta cómo está todo con estado().
 #include "sistema.h"
 #include "../actualizar.h"
 #include "../ajustes.h"
@@ -29,19 +29,20 @@ static uint32_t g_teclas;                                   // bits 0-11, los de
 static uint64_t g_hasta[12], g_lapiz_hasta;                 // un toque muy corto dura al menos tres fotogramas: si no, el juego no lo ve
 static bool g_lapiz;
 static int g_lx, g_ly;
-extern "C" JNIEXPORT void JNICALL Java_app_bisagra_Puente_vista(JNIEnv* e, jclass, jfloatArray r, jint w, jint h) {
-    std::lock_guard l(g_mt);
-    e->GetFloatArrayRegion(r, 0, 8, g_vista); g_vista_w = w; g_vista_h = h;
-}
-extern "C" JNIEXPORT void JNICALL Java_app_bisagra_Puente_mando(JNIEnv*, jclass, jint k, jboolean lapiz, jint x, jint y) {
+void tactil_pon_vista(const float* r, int w, int h) { std::lock_guard l(g_mt); std::memcpy(g_vista, r, sizeof g_vista); g_vista_w = w; g_vista_h = h; }
+void tactil_mando(uint32_t k, bool lapiz, int x, int y) {
     std::lock_guard l(g_mt);
     const uint64_t t = nds_vblanks() + 3;
-    for (int i = 0; i < 12; ++i) if ((uint32_t)k & ~g_teclas & 1u << i) g_hasta[i] = t;
-    g_teclas = (uint32_t)k;
+    for (int i = 0; i < 12; ++i) if (k & ~g_teclas & 1u << i) g_hasta[i] = t;
+    g_teclas = k;
     if (lapiz && !g_lapiz) g_lapiz_hasta = t;
     g_lapiz = lapiz;
-    if (lapiz) { g_lx = std::clamp((int)x, 0, 255); g_ly = std::clamp((int)y, 0, 191); }
+    if (lapiz) { g_lx = std::clamp(x, 0, 255); g_ly = std::clamp(y, 0, 191); }
 }
+#ifdef __ANDROID__
+extern "C" JNIEXPORT void JNICALL Java_app_bisagra_Puente_vista(JNIEnv* e, jclass, jfloatArray r, jint w, jint h) { float v[8]; e->GetFloatArrayRegion(r, 0, 8, v); tactil_pon_vista(v, w, h); }
+extern "C" JNIEXPORT void JNICALL Java_app_bisagra_Puente_mando(JNIEnv*, jclass, jint k, jboolean lapiz, jint x, jint y) { tactil_mando((uint32_t)k, lapiz, x, y); }
+#endif
 bool tactil_vista(int w, int h, float r[2][4]) {
     std::lock_guard l(g_mt);
     if (g_vista_w != w || g_vista_h != h) return false;     // (aún no ha llegado la de este tamaño)
@@ -175,6 +176,10 @@ bool ui_restarting() { return g_restarting; }
 void ui_restart() {
     g_restarting = true;                                    // el juego no avanza más: no toca la partida
     ajustes_save();
+#ifndef __ANDROID__
+    aviso("Hay que volver a abrir Bisagra", "En el iPad una aplicación no puede reiniciarse sola. Se cerrará ahora; ábrela otra vez y el juego seguirá con esta partida.", {"Cerrar Bisagra"});
+    _exit(0);
+#endif
     java("renace");                                         // (otro proceso cierra este y abre la app; la partida ya está en el disco)
     for (int i = 0; i < 200; ++i) { SDL_PumpEvents(); SDL_Delay(50); }
     _exit(0);

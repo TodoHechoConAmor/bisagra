@@ -2,7 +2,7 @@
 // por piezas y su enlazador hace una biblioteca, que queda en <carpeta de la app>/traduccion/RECETA.so. Los dos programas
 // van en el APK con nombre de biblioteca, porque Android solo deja ejecutar lo que está ahí. Se puede cerrar a medias:
 // cada pieza se guarda entera o no se guarda, y la próxima vez se sigue por donde iba.
-#include "sistema.h"
+#include "../movil/sistema.h"
 #include "../actualizar.h"
 #include "../ajustes.h"
 #include "nds.h"

@@ -47,7 +47,7 @@
 
 namespace {
 
-// On OpenGL ES 3.0 (ES defined; android/gl_es.h changes the declarations) there is no noperspective: what goes linearly
+// On OpenGL ES 3.0 (ES defined; movil/gl_es.h changes the declarations) there is no noperspective: what goes linearly
 // across the screen goes multiplied by w and is divided back at the pixel (gl_FragCoord.w is 1/w). Nor
 // interpolateAtOffset: v/w and 1/w are linear, so half a pixel away they are their derivatives away. Nor
 // texture buffers: the bytes are a 1024x512 texture and the palette a 256x192 one.
@@ -358,7 +358,7 @@ bool render_init() {
     glEnableVertexArrayAttrib(vao, 6);
     glVertexArrayAttribFormat(vao, 6, 1, GL_FLOAT, GL_FALSE, offsetof(Vtx, side) + 16);
     for (int i = 0; i < 7; ++i) glVertexArrayAttribBinding(vao, i, 0);
-#ifdef __ANDROID__
+#ifdef MOVIL
     glCreateTextures(GL_TEXTURE_2D, 1, &textex);
     glTexStorage2D(GL_TEXTURE_2D, 1, GL_R8UI, 1024, 512);
     glCreateTextures(GL_TEXTURE_2D, 1, &paltex);
@@ -528,7 +528,7 @@ static void draw_polys(const Render3dJob& J, GlTarget& T) {
         while (vbo_cap < bytes) vbo_cap *= 2;
         glNamedBufferData(vbo, (GLsizeiptr)vbo_cap, nullptr, GL_STREAM_DRAW);
     }
-#ifdef __ANDROID__
+#ifdef MOVIL
     glNamedBufferData(vbo, (GLsizeiptr)vbo_cap, nullptr, GL_STREAM_DRAW);      // (a fresh one: the GPU may still read the last)
     glNamedBufferSubData(vbo, 0, (GLsizeiptr)bytes, vs.data());
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
@@ -560,7 +560,7 @@ static void draw_polys(const Render3dJob& J, GlTarget& T) {
         glStencilOp(GL_KEEP, zfail, pass);
     };
     auto colours = [](GLboolean on) {
-#ifdef __ANDROID__
+#ifdef MOVIL
         glColorMask(on, on, on, on);
 #else
         glColorMaski(0, on, on, on, on);
@@ -607,7 +607,7 @@ static void draw_polys(const Render3dJob& J, GlTarget& T) {
         last = r.kind;
         // (under a translucent pixel the opaque polygon's ID and side stay)
         const GLboolean own = r.kind == 0 || r.kind == 3 || r.kind == 7;
-#ifdef __ANDROID__
+#ifdef MOVIL
         if (!own) {
             // OpenGL ES 3.0 blends every target alike (and where a driver offers more, it is not to be trusted):
             // one target at a time, first the fog flag, touching neither stencil nor depth, then the colour
@@ -649,7 +649,7 @@ static void draw_polys(const Render3dJob& J, GlTarget& T) {
 #endif
         glDrawArrays(r.kind == 3 ? GL_LINES : GL_TRIANGLES, r.first, r.n);
     }
-#ifndef __ANDROID__
+#ifndef MOVIL
     glDisablei(GL_BLEND, 0);
     glDisablei(GL_BLEND, 1);
     glColorMaski(1, GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
